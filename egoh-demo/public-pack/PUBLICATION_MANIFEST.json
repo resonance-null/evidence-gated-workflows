@@ -177,7 +177,7 @@
     },
     {
       "path": "egoh-demo/public-pack/TEST_RESULTS.md",
-      "sha256": "6de947d2505b56c28a077b5df96b3246b70afec9543faeeba0be59b2325c1a34"
+      "sha256": "b4ea00936d8b04e23a89f74797fbbce4f34e968dc834a0fda370a276c682f8ae"
     },
     {
       "path": "egoh-demo/public-pack/example-valid-review.handoff.json",
@@ -312,5 +312,5 @@
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "8409edc6a5bc19c963aaac21c43f4f67b9fcb42b0d9ed74d2afb3c1f7d8a634b"
+  "tree_sha256": "38ba5787ed43a6ffd2dffcf87e054636c6d55ab49fcc16b13a2140acea4dff36"
 }
