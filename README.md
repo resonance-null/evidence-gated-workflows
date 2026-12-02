@@ -9,7 +9,7 @@
 
 Small, runnable examples of automation that **stops when evidence is missing or conflicting**, explains why, and leaves the next decision with a person.
 
-**[Try the interactive demo](https://diadkoshmek.github.io/evidence-gated-workflows/en.html)** · [Українською](https://diadkoshmek.github.io/evidence-gated-workflows/) · [See the proof pack](egoh-demo/public-pack/TEST_RESULTS.md)
+**[Try the interactive demo](https://resonance-null.github.io/evidence-gated-workflows/en.html)** · [Українською](https://resonance-null.github.io/evidence-gated-workflows/) · [See the proof pack](egoh-demo/public-pack/TEST_RESULTS.md)
 
 ## Run the checks locally
 
@@ -35,7 +35,7 @@ All examples use **synthetic inputs and local effects**. No real provider calls,
 
 ## Inspect the evidence
 
-[Architecture](https://diadkoshmek.github.io/evidence-gated-workflows/architecture.html) · [Case study](https://diadkoshmek.github.io/evidence-gated-workflows/case-study.html)
+[Architecture](https://resonance-null.github.io/evidence-gated-workflows/architecture.html) · [Case study](https://resonance-null.github.io/evidence-gated-workflows/case-study.html)
 
 The proof pack contains fixture identities, checked outcomes and limits. The source and CI use the same proof command.
 

@@ -29,7 +29,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "181b858dd92339c4c887d043f3adbc8d11fd31e9db7b09eee49a172471a2a438"
+      "sha256": "167b49edf1950be1b67b895df4ee14d0574cd38577c0d6d0bb64279dfeec9a60"
     },
     {
       "path": "agent-action-admission-demo/README.md",
@@ -85,23 +85,23 @@
     },
     {
       "path": "docs/ai-systems-sprint.html",
-      "sha256": "ba15b43624df58f5a81f0e44c18891a156e212167494afd7db7c213b412740d1"
+      "sha256": "182d22a6990ef79163bb4955a9caf36b6945bbd0e16f5e28c36d0abc82bf51cd"
     },
     {
       "path": "docs/architecture.html",
-      "sha256": "a7e024debe3453ff8bebd54274ea529e439745e31d29584b4099e1e268f6b5cc"
+      "sha256": "e3249379e6e5da84feb44e8c2d54017f88cc0bb02d3437dfe8329d9a1d431145"
     },
     {
       "path": "docs/case-study.html",
-      "sha256": "52473cc357b32c6eadc5701e3463bf244b36a687a9dcb2fc61e023310902adef"
+      "sha256": "6d9e22b320ee48b25491bb47c6a93d7c331d9b8187aa83143b8ab89e770cf484"
     },
     {
       "path": "docs/en.html",
-      "sha256": "c1b3be6e6418b196557f12af13d74643feb46367f0a759cf13cbb59fdf351638"
+      "sha256": "4d6c859b04fdba4a0b83138d228e0023b76df30ddfcd4274b3a3f07ffda6d5fc"
     },
     {
       "path": "docs/index.html",
-      "sha256": "cbcf0a1246df6829f7c1ad5a0d9ad3ff3ee93071d3476c93e567988db1d64c85"
+      "sha256": "308b449daa10e5ddc5412b12c053fffd6cd3635689cfa5f0571af0f314a39b04"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -117,11 +117,11 @@
     },
     {
       "path": "docs/robots.txt",
-      "sha256": "0d001b7895b15519e14ca717402b0b4b91eb67d32824c8fe924985b0532b0e2b"
+      "sha256": "9453b57f312da129b31d9cf21e99a0ef187fbb46d9775e2b219ef7a4075bbceb"
     },
     {
       "path": "docs/sitemap.xml",
-      "sha256": "79485e544b4b7e97b13c5cc6b1cba0394c5b9d41a7fbaa09e8aa90bd1c4c248d"
+      "sha256": "bd5608169052e760a84f995afb51f93a476c0475a7f5320b0c3b8c94301657a0"
     },
     {
       "path": "docs/styles.css",
@@ -297,8 +297,8 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "4367e28b116485be62bd051ba41f2d3534a13f3535d417177581f5b638dc60f1"
+      "sha256": "bf6c004771dfc462f12026df4b49d530fe7e894869e42bb12cfb43c6ad28dfdd"
     }
   ],
-  "tree_sha256": "957dd2e283dd2821817cef67768cdd1d12efc5b42471e9b8637b8d86fb66eb8a"
+  "tree_sha256": "730a3e53a94bbc5cf73b2a6edcec86dacf4cc7afa575254accaf7cb678658bb9"
 }

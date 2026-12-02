@@ -312,7 +312,7 @@ class PublicationCandidateTest(unittest.TestCase):
         robots = ROBOTS.read_text(encoding="utf-8")
         sitemap = SITEMAP.read_text(encoding="utf-8")
 
-        self.assertIn('<link rel="canonical" href="https://diadkoshmek.github.io/evidence-gated-workflows/case-study.html">', case_study)
+        self.assertIn('<link rel="canonical" href="https://resonance-null.github.io/evidence-gated-workflows/case-study.html">', case_study)
         self.assertIn('"@type":"TechArticle"', case_study)
         self.assertIn("python3 run_proof.py", case_study)
         self.assertIn("External action authorized</dt><dd>false", case_study)
@@ -321,13 +321,13 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertIn('href="case-study.html"', ukrainian)
         self.assertEqual(
             robots,
-            "User-agent: *\nAllow: /\n\nSitemap: https://diadkoshmek.github.io/evidence-gated-workflows/sitemap.xml\n",
+            "User-agent: *\nAllow: /\n\nSitemap: https://resonance-null.github.io/evidence-gated-workflows/sitemap.xml\n",
         )
         self.assertEqual(
             sitemap.count("<url>"),
             5,
         )
-        self.assertIn("https://diadkoshmek.github.io/evidence-gated-workflows/case-study.html", sitemap)
+        self.assertIn("https://resonance-null.github.io/evidence-gated-workflows/case-study.html", sitemap)
         for forbidden in ("fetch(", "XMLHttpRequest", "localStorage", "sessionStorage", "navigator.sendBeacon"):
             self.assertNotIn(forbidden, case_study)
 
@@ -336,7 +336,7 @@ class PublicationCandidateTest(unittest.TestCase):
         english = LANDING_EN.read_text(encoding="utf-8")
         sitemap = SITEMAP.read_text(encoding="utf-8")
 
-        self.assertIn('<link rel="canonical" href="https://diadkoshmek.github.io/evidence-gated-workflows/architecture.html">', architecture)
+        self.assertIn('<link rel="canonical" href="https://resonance-null.github.io/evidence-gated-workflows/architecture.html">', architecture)
         self.assertIn('"@type":"TechArticle"', architecture)
         self.assertIn("python3 run_proof.py", architecture)
         self.assertIn("external_action_authorized = false", architecture)
@@ -362,7 +362,7 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertIn("Bounded local-context review", readme)
         self.assertIn("local-context-review-ready", readme)
         self.assertNotIn("it is not claimed by the synthetic demo", readme)
-        self.assertIn("https://diadkoshmek.github.io/evidence-gated-workflows/architecture.html", sitemap)
+        self.assertIn("https://resonance-null.github.io/evidence-gated-workflows/architecture.html", sitemap)
         for forbidden in ("fetch(", "XMLHttpRequest", "localStorage", "sessionStorage", "navigator.sendBeacon"):
             self.assertNotIn(forbidden, architecture)
 
@@ -374,7 +374,7 @@ class PublicationCandidateTest(unittest.TestCase):
         case_study = CASE_STUDY.read_text(encoding="utf-8")
         sitemap = SITEMAP.read_text(encoding="utf-8")
 
-        self.assertIn('<link rel="canonical" href="https://diadkoshmek.github.io/evidence-gated-workflows/ai-systems-sprint.html">', page)
+        self.assertIn('<link rel="canonical" href="https://resonance-null.github.io/evidence-gated-workflows/ai-systems-sprint.html">', page)
         self.assertIn('"@type":"Article"', page)
         self.assertNotIn('"offers"', page)
         self.assertNotIn("$1,500", page)
@@ -401,7 +401,7 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertIn('href="ai-systems-sprint.html"', english)
         self.assertIn('href="ai-systems-sprint.html"', ukrainian)
         self.assertIn('href="ai-systems-sprint.html"', architecture)
-        self.assertIn("https://diadkoshmek.github.io/evidence-gated-workflows/ai-systems-sprint.html", sitemap)
+        self.assertIn("https://resonance-null.github.io/evidence-gated-workflows/ai-systems-sprint.html", sitemap)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("python3 run_proof.py", readme)
         self.assertIn("synthetic inputs and local effects", readme)
@@ -507,8 +507,8 @@ class PublicationCandidateTest(unittest.TestCase):
                 set(re.findall(r'https://[^"< ]+', page)),
                 {
                     "https://github.com/DiadkoShmek/evidence-gated-workflows",
-                    "https://diadkoshmek.github.io/evidence-gated-workflows/",
-                    "https://diadkoshmek.github.io/evidence-gated-workflows/en.html",
+                    "https://resonance-null.github.io/evidence-gated-workflows/",
+                    "https://resonance-null.github.io/evidence-gated-workflows/en.html",
                     "https://schema.org",
                 },
             )
@@ -531,7 +531,7 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertLess(len(LANDING_STYLE.read_bytes()), 32 * 1024)
 
     def test_bilingual_discovery_metadata_is_exact_static_and_scope_bound(self) -> None:
-        base = "https://diadkoshmek.github.io/evidence-gated-workflows/"
+        base = "https://resonance-null.github.io/evidence-gated-workflows/"
         repository_url = "https://github.com/DiadkoShmek/evidence-gated-workflows"
         expected_by_page = (
             (

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://diadkoshmek.github.io/evidence-gated-workflows/sitemap.xml
+Sitemap: https://resonance-null.github.io/evidence-gated-workflows/sitemap.xml
