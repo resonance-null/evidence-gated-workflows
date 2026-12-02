@@ -73,7 +73,13 @@ def _validate_boundary(value: object) -> dict[str, Any]:
         parse_utc(value["as_of"])
     except ValidationError as exc:
         raise BoundaryError("boundary-as-of-invalid") from exc
-    if not isinstance(value["evidence_sha256"], str) or value["evidence_sha256"] != content_hash(value["evidence"]):
+    if not isinstance(value["evidence_sha256"], str):
+        raise BoundaryError("boundary-evidence-digest-invalid")
+    try:
+        evidence_sha256 = content_hash(value["evidence"])
+    except ContractError as exc:
+        raise BoundaryError("boundary-evidence-invalid") from exc
+    if value["evidence_sha256"] != evidence_sha256:
         raise BoundaryError("boundary-evidence-digest-invalid")
     if not isinstance(value["evidence"], dict) or value["evidence"].get("case_id") != chain_id:
         raise BoundaryError("boundary-evidence-identity-invalid")

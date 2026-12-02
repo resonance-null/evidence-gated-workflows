@@ -35,6 +35,23 @@ class BoundedRagReviewTest(unittest.TestCase):
         self.assertEqual(result["decision"], "held-no-lexical-context")
         self.assertEqual(result["matches"], [])
 
+    def test_source_limit_applies_before_consuming_the_whole_iterable(self) -> None:
+        def records(count):
+            for position in range(count):
+                yield source_record(f"item-{position}", f"reference {position}")
+
+        raw = request("reference")
+        self.assertEqual(review(raw, records(256))["decision"], "local-context-review-ready")
+
+        def oversized():
+            yield from records(257)
+            self.fail("read past the first excess record")
+
+        with self.assertRaisesRegex(ReviewHold, "^source-family-too-large$"):
+            review(raw, oversized())
+        with self.assertRaisesRegex(ReviewHold, "^source-family-empty$"):
+            review(raw, iter(()))
+
     def test_non_review_effect_never_returns_context(self) -> None:
         for effect in ("production_write", "send", "deploy", "review-only"):
             with self.subTest(effect=effect):

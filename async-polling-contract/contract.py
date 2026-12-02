@@ -21,6 +21,7 @@ class TransportCrash(Exception):
 
 
 TERMINAL_STATES = {"complete", "failed", "crashed", "timed_out", "unknown_id"}
+POLL_STATES = {"queued", "running", "complete", "failed", "crashed"}
 
 
 @dataclass(frozen=True)
@@ -30,8 +31,9 @@ class PollConfig:
     timeout_seconds: int = 10
 
     def __post_init__(self) -> None:
-        if self.max_attempts < 1 or self.base_backoff_seconds < 1 or self.timeout_seconds < 1:
-            raise ValueError("all polling limits must be positive")
+        limits = (self.max_attempts, self.base_backoff_seconds, self.timeout_seconds)
+        if any(isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 for limit in limits):
+            raise ValueError("all polling limits must be positive integers")
 
 
 @dataclass
@@ -47,7 +49,8 @@ class FakeComfyUI:
 
     Each poll consumes one event from a supplied plan.  Supported events are
     ``queued``, ``running``, ``complete``, ``failed``, ``crashed`` and
-    ``transport_crash``.  Reusing a fingerprint returns the same prompt id.
+    ``transport_crash``. A dictionary supplies a raw poll response fixture.
+    Reusing a fingerprint returns the same prompt id.
     """
 
     def __init__(self) -> None:
@@ -137,16 +140,25 @@ class PollingController:
                 retry_delays.append(self.config.base_backoff_seconds * (2 ** (attempts - 1)))
                 continue
 
-            state = response["state"]
+            state = response.get("state")
+            outputs = response.get("outputs")
+            if not isinstance(state, str) or state not in POLL_STATES or (
+                state == "complete" and (
+                    not isinstance(outputs, list)
+                    or not outputs
+                    or any(not isinstance(output, str) or not output.strip() for output in outputs)
+                )
+            ):
+                history.append({"attempt": attempts, "state": "invalid_response"})
+                return self._finish(fingerprint, prompt_id, reused, attempts, retry_delays, history, "crashed")
+
             history.append({"attempt": attempts, "state": state})
             if state == "complete":
                 return self._finish(
-                    fingerprint, prompt_id, reused, attempts, retry_delays, history, "complete", response.get("outputs", [])
+                    fingerprint, prompt_id, reused, attempts, retry_delays, history, "complete", list(outputs)
                 )
             if state in {"failed", "crashed"}:
                 return self._finish(fingerprint, prompt_id, reused, attempts, retry_delays, history, state)
-            if state not in {"queued", "running"}:
-                return self._finish(fingerprint, prompt_id, reused, attempts, retry_delays, history, "crashed")
             if attempts < self.config.max_attempts:
                 retry_delays.append(self.config.base_backoff_seconds * (2 ** (attempts - 1)))
 

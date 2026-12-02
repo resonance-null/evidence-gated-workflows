@@ -12,18 +12,20 @@ import hashlib
 import json
 import os
 import stat
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 
-AUTHORITY = {
+AUTHORITY = MappingProxyType({
     "network": False,
     "provider": False,
     "model": False,
     "deployment": False,
     "external_effect": False,
-}
+})
 MANIFEST_SCHEMA = "immutable-artifact-manifest-v1"
 RECEIPT_SCHEMA = "immutable-artifact-receipt-v1"
 HANDOFF_SCHEMA = "immutable-artifact-review-handoff-v1"
@@ -120,23 +122,28 @@ class _HeldDir:
 
     def child_dir(self, name: str, label: str) -> "_HeldDir":
         _name(name, f"{label}-name-invalid")
+        fd = None
         try:
             fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=self.fd)
             info = os.fstat(fd)
+            if not stat.S_ISDIR(info.st_mode):
+                raise _Held(f"{label}-directory-invalid")
+            directory = _HeldDir(self.path / name, fd, _token(info), self.root, self, name)
+            fd = None
+            return directory
         except OSError as error:
             raise _Held(f"{label}-directory-invalid") from error
-        if not stat.S_ISDIR(info.st_mode):
-            os.close(fd)
-            raise _Held(f"{label}-directory-invalid")
-        return _HeldDir(self.path / name, fd, _token(info), self.root, self, name)
+        finally:
+            if fd is not None:
+                os.close(fd)
 
     def read_file(self, name: str, label: str) -> _HeldFile:
         _name(name, f"{label}-name-invalid")
+        fd = None
         try:
             fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=self.fd)
             before = os.fstat(fd)
             if not stat.S_ISREG(before.st_mode) or before.st_size > MAX_BYTES:
-                os.close(fd)
                 raise _Held(f"{label}-leaf-invalid")
             data = bytearray()
             while True:
@@ -145,20 +152,22 @@ class _HeldDir:
                     break
                 data.extend(part)
                 if len(data) > MAX_BYTES:
-                    os.close(fd)
                     raise _Held(f"{label}-leaf-invalid")
             after = os.fstat(fd)
             current = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+            token = _token(before)
+            if token != _token(after) or token != _token(current):
+                raise _Held(f"{label}-leaf-replaced")
+            held_file = _HeldFile(self, name, fd, token, bytes(data))
+            fd = None
+            return held_file
         except FileNotFoundError as error:
             raise _Held(f"{label}-missing") from error
-        except _Held:
-            raise
         except OSError as error:
             raise _Held(f"{label}-leaf-invalid") from error
-        if _token(before) != _token(after) or _token(before) != _token(current):
-            os.close(fd)
-            raise _Held(f"{label}-leaf-replaced")
-        return _HeldFile(self, name, fd, _token(before), bytes(data))
+        finally:
+            if fd is not None:
+                os.close(fd)
 
     def exact_names(self, expected: set[str], label: str) -> None:
         try:
@@ -196,25 +205,26 @@ class _HeldRoot:
         absolute = path.expanduser().absolute()
         if not absolute.is_absolute():  # defensive; absolute() above should guarantee this.
             raise _Held("root-path-invalid")
-        fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        fd = None
         components: list[tuple[str, tuple[int, ...]]] = []
         try:
+            fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
             for part in absolute.parts[1:]:
-                try:
-                    next_fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-                    info = os.fstat(next_fd)
-                except OSError as error:
-                    raise _Held("root-ancestor-invalid") from error
+                parent_fd = fd
+                fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+                os.close(parent_fd)
+                info = os.fstat(fd)
                 if not stat.S_ISDIR(info.st_mode):
-                    os.close(next_fd)
                     raise _Held("root-ancestor-invalid")
-                os.close(fd)
-                fd = next_fd
                 components.append((part, _identity_token(info)))
-        except Exception:
-            os.close(fd)
-            raise
-        return cls(absolute, tuple(components), fd, _token(os.fstat(fd)))
+            root = cls(absolute, tuple(components), fd, _token(os.fstat(fd)))
+            fd = None
+            return root
+        except OSError as error:
+            raise _Held("root-ancestor-invalid") from error
+        finally:
+            if fd is not None:
+                os.close(fd)
 
     def as_dir(self) -> _HeldDir:
         return _HeldDir(self.path, self.fd, self.token, self)
@@ -255,10 +265,18 @@ def _hex(value: object, label: str) -> str:
     return value
 
 
+def _zero_authority(value: object) -> bool:
+    return (
+        isinstance(value, dict)
+        and value.keys() == AUTHORITY.keys()
+        and all(flag is False for flag in value.values())
+    )
+
+
 def _manifest(generation: str, artifact: bytes) -> Mapping[str, Any]:
     return {
         "artifact": {"name": ARTIFACT_NAME, "sha256": _sha256(artifact), "size": len(artifact)},
-        "authority": AUTHORITY,
+        "authority": dict(AUTHORITY),
         "generation": generation,
         "schema": MANIFEST_SCHEMA,
     }
@@ -267,7 +285,7 @@ def _manifest(generation: str, artifact: bytes) -> Mapping[str, Any]:
 def _receipt(generation: str, manifest_bytes: bytes, artifact_sha256: str) -> Mapping[str, Any]:
     return {
         "artifact_sha256": artifact_sha256,
-        "authority": AUTHORITY,
+        "authority": dict(AUTHORITY),
         "bundle": f"bundles/{generation}",
         "generation": generation,
         "manifest_sha256": _sha256(manifest_bytes),
@@ -291,6 +309,8 @@ def _write_new(parent: _HeldDir, name: str, data: bytes, label: str) -> None:
                 raise _Held(f"{label}-write-failed")
             offset += written
         os.fsync(fd)
+    except OSError as error:
+        raise _Held(f"{label}-write-failed") from error
     finally:
         os.close(fd)
 
@@ -339,26 +359,25 @@ def _terminal_rewalk(
     validation and the root-chain re-attestation; no non-cleanup work follows
     its own leaf byte/token checks.
     """
-    fresh_root = _HeldRoot.open(root.path)
-    fresh_files: list[_HeldFile] = []
-    fresh_dirs: list[_HeldDir] = []
-    try:
+    with ExitStack() as held:
+        fresh_root = _HeldRoot.open(root.path)
+        held.callback(fresh_root.close)
         if fresh_root.components != root.components or fresh_root.token != root.token:
             raise _Held("root-or-ancestor-replaced")
         fresh_dir = fresh_root.as_dir()
         fresh_receipts = fresh_dir.child_dir("receipts", "receipts")
-        fresh_dirs.append(fresh_receipts)
+        held.callback(fresh_receipts.close)
         fresh_receipt = fresh_receipts.read_file(f"{generation}.receipt.json", "receipt")
-        fresh_files.append(fresh_receipt)
+        held.callback(fresh_receipt.close)
         fresh_bundles = fresh_dir.child_dir("bundles", "bundles")
-        fresh_dirs.append(fresh_bundles)
+        held.callback(fresh_bundles.close)
         fresh_bundle = fresh_bundles.child_dir(generation, "bundle")
-        fresh_dirs.append(fresh_bundle)
+        held.callback(fresh_bundle.close)
         fresh_bundle.exact_names({ARTIFACT_NAME, "manifest.json"}, "bundle")
         fresh_manifest = fresh_bundle.read_file("manifest.json", "manifest")
-        fresh_files.append(fresh_manifest)
+        held.callback(fresh_manifest.close)
         fresh_artifact = fresh_bundle.read_file(ARTIFACT_NAME, "artifact")
-        fresh_files.append(fresh_artifact)
+        held.callback(fresh_artifact.close)
 
         for prior, current, label in (
             (receipt_file, fresh_receipt, "receipt"),
@@ -381,50 +400,49 @@ def _terminal_rewalk(
         for held_file, label in ((fresh_artifact, "artifact"), (fresh_manifest, "manifest"), (fresh_receipt, "receipt")):
             held_file.reattest(label)
         return handoff
-    finally:
-        for held_file in reversed(fresh_files):
-            held_file.close()
-        for held_dir in reversed(fresh_dirs):
-            held_dir.close()
-        fresh_root.close()
 
 
 def _load(root_path: Path, generation: str, after_read: Callable[[str], None] | None = None) -> Mapping[str, Any]:
     generation = _hex(generation, "generation")
-    root = _HeldRoot.open(root_path)
-    held_files: list[_HeldFile] = []
-    held_dirs: list[tuple[_HeldDir, str]] = []
-    try:
+    with ExitStack() as held:
+        root = _HeldRoot.open(root_path)
+        held.callback(root.close)
         root_dir = root.as_dir()
         receipts = root_dir.child_dir("receipts", "receipts")
-        held_dirs.append((receipts, "receipts"))
+        held.callback(receipts.close)
         receipt_file = receipts.read_file(f"{generation}.receipt.json", "receipt")
-        held_files.append(receipt_file)
+        held.callback(receipt_file.close)
         receipt = _decode_canonical(receipt_file.data, RECEIPT_SCHEMA, "receipt")
         if after_read is not None:
             after_read("receipt")
         if set(receipt) != {"artifact_sha256", "authority", "bundle", "generation", "manifest_sha256", "schema"}:
             raise _Held("receipt-keyset-invalid")
-        if receipt["authority"] != AUTHORITY or receipt["generation"] != generation or receipt["bundle"] != f"bundles/{generation}":
+        if not _zero_authority(receipt["authority"]) or receipt["generation"] != generation or receipt["bundle"] != f"bundles/{generation}":
             raise _Held("receipt-binding-invalid")
         artifact_hash = _hex(receipt["artifact_sha256"], "receipt-artifact-sha256")
+        if artifact_hash != generation:
+            raise _Held("receipt-artifact-generation-conflict")
         manifest_hash = _hex(receipt["manifest_sha256"], "receipt-manifest-sha256")
 
         bundles = root_dir.child_dir("bundles", "bundles")
-        held_dirs.append((bundles, "bundles"))
+        held.callback(bundles.close)
         bundle = bundles.child_dir(generation, "bundle")
-        held_dirs.append((bundle, "bundle"))
+        held.callback(bundle.close)
         bundle.exact_names({ARTIFACT_NAME, "manifest.json"}, "bundle")
         manifest_file = bundle.read_file("manifest.json", "manifest")
-        held_files.append(manifest_file)
+        held.callback(manifest_file.close)
         manifest = _decode_canonical(manifest_file.data, MANIFEST_SCHEMA, "manifest")
         artifact_file = bundle.read_file(ARTIFACT_NAME, "artifact")
-        held_files.append(artifact_file)
+        held.callback(artifact_file.close)
         if after_read is not None:
             after_read("artifact")
         if _sha256(manifest_file.data) != manifest_hash:
             raise _Held("receipt-manifest-digest-conflict")
-        if set(manifest) != {"artifact", "authority", "generation", "schema"} or manifest["authority"] != AUTHORITY or manifest["generation"] != generation:
+        if (
+            set(manifest) != {"artifact", "authority", "generation", "schema"}
+            or not _zero_authority(manifest["authority"])
+            or manifest["generation"] != generation
+        ):
             raise _Held("manifest-binding-invalid")
         artifact = manifest["artifact"]
         if not isinstance(artifact, dict) or set(artifact) != {"name", "sha256", "size"} or artifact.get("name") != ARTIFACT_NAME:
@@ -437,7 +455,7 @@ def _load(root_path: Path, generation: str, after_read: Callable[[str], None] | 
         # Final mutable work is leaf-to-root.  Nothing occurs after the root chain check.
         for held_file, label in ((artifact_file, "artifact"), (manifest_file, "manifest"), (receipt_file, "receipt")):
             held_file.reattest(label)
-        for held_dir, label in reversed(held_dirs):
+        for held_dir, label in ((bundle, "bundle"), (bundles, "bundles"), (receipts, "receipts")):
             held_dir.reattest(label)
         root.reattest_chain()
         if after_read is not None:
@@ -450,15 +468,9 @@ def _load(root_path: Path, generation: str, after_read: Callable[[str], None] | 
             "review_status": "review-required",
             "read_linearization": "HELD_FD_BYTES_AT_VALIDATION",
             "canonical_path_current_after_return_claimed": False,
-            "authority": AUTHORITY,
+            "authority": dict(AUTHORITY),
         }
         return _terminal_rewalk(root, generation, receipt_file, receipts, manifest_file, artifact_file, bundles, bundle, handoff)
-    finally:
-        for held_file in reversed(held_files):
-            held_file.close()
-        for held_dir, _ in reversed(held_dirs):
-            held_dir.close()
-        root.close()
 
 
 def load_handoff(root: Path, generation: str, *, _after_read: Callable[[str], None] | None = None) -> Result:
@@ -467,6 +479,8 @@ def load_handoff(root: Path, generation: str, *, _after_read: Callable[[str], No
         return Result("ready", "review-required", _load(root, generation, _after_read))
     except _Held as error:
         return Result("held", error.reason)
+    except OSError:
+        return Result("held", "load-io-failed")
 
 
 def publish(root: Path, artifact: bytes) -> Result:
@@ -476,48 +490,45 @@ def publish(root: Path, artifact: bytes) -> Result:
     generation = _sha256(artifact)
     manifest_bytes = _canonical(_manifest(generation, artifact))
     receipt_bytes = _canonical(_receipt(generation, manifest_bytes, generation))
-    root_hold: _HeldRoot | None = None
-    extra_dirs: list[_HeldDir] = []
     try:
-        root_hold = _HeldRoot.open(root)
-        root_dir = root_hold.as_dir()
-        bundles = _ensure_dir(root_dir, "bundles", "bundles")
-        receipts = _ensure_dir(root_dir, "receipts", "receipts")
-        extra_dirs.extend((bundles, receipts))
-        try:
-            bundle = _mkdir(bundles, generation, "bundle")
-        except _Held as error:
-            if error.reason != "bundle-already-exists":
-                raise
+        with ExitStack() as held:
+            root_hold = _HeldRoot.open(root)
+            held.callback(root_hold.close)
+            root_dir = root_hold.as_dir()
+            bundles = _ensure_dir(root_dir, "bundles", "bundles")
+            held.callback(bundles.close)
+            receipts = _ensure_dir(root_dir, "receipts", "receipts")
+            held.callback(receipts.close)
+            try:
+                bundle = _mkdir(bundles, generation, "bundle")
+            except _Held as error:
+                if error.reason != "bundle-already-exists":
+                    raise
+                loaded = load_handoff(root, generation)
+                if loaded.status == "ready":
+                    return Result("replayed", "exact-replay", loaded.handoff)
+                return Result("held", "conflicting-or-partial-existing-publication")
+            held.callback(bundle.close)
+            _write_new(bundle, ARTIFACT_NAME, artifact, "artifact")
+            _write_new(bundle, "manifest.json", manifest_bytes, "manifest")
+            os.fsync(bundle.fd)
+            try:
+                _write_new(receipts, f"{generation}.receipt.json", receipt_bytes, "receipt")
+            except _Held as error:
+                if error.reason != "receipt-already-exists":
+                    raise
+                loaded = load_handoff(root, generation)
+                if loaded.status == "ready":
+                    return Result("replayed", "exact-replay", loaded.handoff)
+                return Result("held", "conflicting-existing-receipt")
+            os.fsync(receipts.fd)
+            # Publication changed this root's directory generation. The loader
+            # acquires a fresh root for terminal re-attestation.
             loaded = load_handoff(root, generation)
-            if loaded.status == "ready":
-                return Result("replayed", "exact-replay", loaded.handoff)
-            return Result("held", "conflicting-or-partial-existing-publication")
-        extra_dirs.append(bundle)
-        _write_new(bundle, ARTIFACT_NAME, artifact, "artifact")
-        _write_new(bundle, "manifest.json", manifest_bytes, "manifest")
-        os.fsync(bundle.fd)
-        try:
-            _write_new(receipts, f"{generation}.receipt.json", receipt_bytes, "receipt")
-        except _Held as error:
-            if error.reason != "receipt-already-exists":
-                raise
-            loaded = load_handoff(root, generation)
-            if loaded.status == "ready":
-                return Result("replayed", "exact-replay", loaded.handoff)
-            return Result("held", "conflicting-existing-receipt")
-        os.fsync(receipts.fd)
-        # Publication necessarily changed this root's directory generation.  The
-        # fresh loader below acquires a new held root and performs the terminal
-        # leaf-to-root re-attestation without any further publication mutation.
-        loaded = load_handoff(root, generation)
-        if loaded.status != "ready":
-            return Result("held", f"publication-verification-{loaded.reason}")
-        return Result("published", "receipt-last-published", loaded.handoff)
+            if loaded.status != "ready":
+                return Result("held", f"publication-verification-{loaded.reason}")
+            return Result("published", "receipt-last-published", loaded.handoff)
     except _Held as error:
         return Result("held", error.reason)
-    finally:
-        for directory in reversed(extra_dirs):
-            directory.close()
-        if root_hold is not None:
-            root_hold.close()
+    except OSError:
+        return Result("held", "publication-io-failed")

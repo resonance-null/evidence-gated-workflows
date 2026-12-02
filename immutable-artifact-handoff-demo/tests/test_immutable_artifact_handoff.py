@@ -1,16 +1,22 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
 import shutil
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from immutable_artifact_handoff import ARTIFACT_NAME, load_handoff, publish
+
+
+def canonical_bytes(value: dict) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
 
 class ImmutableArtifactHandoffTests(unittest.TestCase):
@@ -28,6 +34,33 @@ class ImmutableArtifactHandoffTests(unittest.TestCase):
         result = publish(self.root, self.artifact)
         self.assertEqual((result.status, result.reason), ("published", "receipt-last-published"))
         return self.root / "bundles" / self.generation
+
+    @contextmanager
+    def _tracked_descriptors(self, open_failure: str | None = None):
+        opened = {}
+        actual_open = os.open
+
+        def track_open(path, *args, **kwargs):
+            if path == open_failure:
+                raise OSError(errno.EIO, "fixture open error")
+            fd = actual_open(path, *args, **kwargs)
+            opened[fd] = path
+            return fd
+
+        try:
+            with mock.patch("immutable_artifact_handoff.os.open", side_effect=track_open):
+                yield opened
+        finally:
+            leaked = []
+            for fd, path in opened.items():
+                try:
+                    os.fstat(fd)
+                except OSError as error:
+                    self.assertEqual(error.errno, errno.EBADF)
+                else:
+                    leaked.append(path)
+                    os.close(fd)
+            self.assertEqual(leaked, [])
 
     def test_receipt_last_metadata_only_review_handoff(self) -> None:
         self._published()
@@ -86,6 +119,64 @@ class ImmutableArtifactHandoffTests(unittest.TestCase):
         bundle = self._published()
         (bundle / ARTIFACT_NAME).write_bytes(b'{"synthetic":"changed"}')
         self.assertEqual(load_handoff(self.root, self.generation).reason, "artifact-digest-conflict")
+
+    def test_receipt_digest_must_match_requested_generation(self) -> None:
+        bundle = self._published()
+        other_generation = hashlib.sha256(b'{"synthetic":"other"}').hexdigest()
+        relabeled_bundle = bundle.rename(bundle.with_name(other_generation))
+        manifest_path = relabeled_bundle / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest["generation"] = other_generation
+        manifest_bytes = canonical_bytes(manifest)
+        manifest_path.write_bytes(manifest_bytes)
+        receipts = self.root / "receipts"
+        receipt = json.loads((receipts / f"{self.generation}.receipt.json").read_bytes())
+        receipt["generation"] = other_generation
+        receipt["bundle"] = f"bundles/{other_generation}"
+        receipt["manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+        (receipts / f"{other_generation}.receipt.json").write_bytes(canonical_bytes(receipt))
+
+        result = load_handoff(self.root, other_generation)
+        self.assertEqual((result.status, result.reason), ("held", "receipt-artifact-generation-conflict"))
+        self.assertIsNone(result.handoff)
+
+    def test_receipt_and_manifest_require_literal_false_authority(self) -> None:
+        bundle = self._published()
+        manifest_path = bundle / "manifest.json"
+        receipt_path = self.root / "receipts" / f"{self.generation}.receipt.json"
+        manifest_bytes = manifest_path.read_bytes()
+        receipt_bytes = receipt_path.read_bytes()
+        for label in ("receipt", "manifest"):
+            for value in (0, 0.0):
+                with self.subTest(label=label, value=value):
+                    manifest = json.loads(manifest_bytes)
+                    receipt = json.loads(receipt_bytes)
+                    document = receipt if label == "receipt" else manifest
+                    document["authority"]["network"] = value
+                    changed_manifest_bytes = canonical_bytes(manifest)
+                    manifest_path.write_bytes(changed_manifest_bytes)
+                    receipt["manifest_sha256"] = hashlib.sha256(changed_manifest_bytes).hexdigest()
+                    receipt_path.write_bytes(canonical_bytes(receipt))
+
+                    result = load_handoff(self.root, self.generation)
+                    self.assertEqual((result.status, result.reason), ("held", f"{label}-binding-invalid"))
+                    self.assertIsNone(result.handoff)
+
+    def test_returned_authority_is_a_snapshot_for_each_handoff(self) -> None:
+        published = publish(self.root, self.artifact)
+        self.assertEqual(published.status, "published")
+        authority = published.handoff["authority"]
+        try:
+            authority["network"] = True
+            loaded = load_handoff(self.root, self.generation)
+            self.assertEqual(loaded.status, "ready")
+            self.assertIs(loaded.handoff["authority"]["network"], False)
+            loaded.handoff["authority"]["provider"] = True
+            replay = publish(self.root, self.artifact)
+            self.assertEqual(replay.status, "replayed")
+            self.assertIs(replay.handoff["authority"]["provider"], False)
+        finally:
+            authority["network"] = False
 
     def test_symlink_root_ancestor_and_leaf_hold(self) -> None:
         real = Path(self.temporary.name) / "real"
@@ -244,6 +335,74 @@ class ImmutableArtifactHandoffTests(unittest.TestCase):
             return actual_read(fd, max(1, amount // 7))
         with mock.patch("immutable_artifact_handoff.os.read", side_effect=short_read):
             self.assertEqual(load_handoff(self.root, self.generation).status, "ready")
+
+    def test_load_closes_descriptors_on_root_directory_and_file_stat_errors(self) -> None:
+        self._published()
+        actual_fstat = os.fstat
+        for name, occurrence, reason in (
+            (self.root.name, 1, "root-ancestor-invalid"),
+            (self.root.name, 2, "root-ancestor-invalid"),
+            ("receipts", 1, "receipts-directory-invalid"),
+            (f"{self.generation}.receipt.json", 2, "receipt-leaf-invalid"),
+        ):
+            with self.subTest(name=name, occurrence=occurrence), self._tracked_descriptors() as opened:
+                seen = 0
+
+                def fail_fstat(fd):
+                    nonlocal seen
+                    if opened.get(fd) == name:
+                        seen += 1
+                        if seen == occurrence:
+                            raise OSError(errno.EIO, "fixture stat error")
+                    return actual_fstat(fd)
+
+                with mock.patch("immutable_artifact_handoff.os.fstat", side_effect=fail_fstat):
+                    result = load_handoff(self.root, self.generation)
+                self.assertEqual((result.status, result.reason), ("held", reason))
+        self.assertEqual(load_handoff(self.root, self.generation).status, "ready")
+
+    def test_load_closes_descriptors_on_read_errors_in_either_walk(self) -> None:
+        self._published()
+        actual_read = os.read
+        for terminal in (False, True):
+            with self.subTest(terminal=terminal), self._tracked_descriptors() as opened:
+                in_terminal_walk = False
+
+                def on_stage(stage):
+                    nonlocal in_terminal_walk
+                    in_terminal_walk = stage == "terminal-root-checked"
+
+                def fail_read(fd, amount):
+                    if opened.get(fd) == ARTIFACT_NAME and terminal == in_terminal_walk:
+                        raise OSError(errno.EIO, "fixture read error")
+                    return actual_read(fd, amount)
+
+                with mock.patch("immutable_artifact_handoff.os.read", side_effect=fail_read):
+                    result = load_handoff(self.root, self.generation, _after_read=on_stage)
+                self.assertEqual((result.status, result.reason), ("held", "artifact-leaf-invalid"))
+        self.assertEqual(load_handoff(self.root, self.generation).status, "ready")
+
+    def test_root_open_error_holds(self) -> None:
+        with self._tracked_descriptors(open_failure="/"):
+            result = load_handoff(self.root, self.generation)
+        self.assertEqual((result.status, result.reason), ("held", "root-ancestor-invalid"))
+
+    def test_publish_closes_bundles_if_receipts_cannot_open(self) -> None:
+        (self.root / "bundles").mkdir()
+        (self.root / "receipts").mkdir()
+        with self._tracked_descriptors(open_failure="receipts"):
+            result = publish(self.root, self.artifact)
+        self.assertEqual((result.status, result.reason), ("held", "receipts-directory-invalid"))
+        self.assertEqual(list((self.root / "bundles").iterdir()), [])
+        self.assertEqual(publish(self.root, self.artifact).status, "published")
+
+    def test_write_error_closes_descriptors_before_any_receipt(self) -> None:
+        with self._tracked_descriptors(), mock.patch(
+            "immutable_artifact_handoff.os.write", side_effect=OSError(errno.EIO, "fixture write error")
+        ):
+            result = publish(self.root, self.artifact)
+        self.assertEqual((result.status, result.reason), ("held", "artifact-write-failed"))
+        self.assertEqual(load_handoff(self.root, self.generation).reason, "receipt-missing")
 
 
 if __name__ == "__main__":

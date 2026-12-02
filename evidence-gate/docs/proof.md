@@ -1,9 +1,8 @@
-# Local Proof Receipt
-
-**Date:** 30 July 2026
-**Scope:** local deterministic demo only.
+# Evidence gate checks
 
 ## Commands
+
+Run these commands from the `evidence-gate` directory. They exercise the current checkout using synthetic records.
 
 ```bash
 python3 -m py_compile src/evidence_gate.py scripts/stress.py tests/test_evidence_gate.py
@@ -12,7 +11,9 @@ python3 -m src.evidence_gate --input fixtures/clean.json --as-of 2026-07-30T12:0
 python3 scripts/stress.py --iterations 1000
 ```
 
-## Readback
+## Historical run on 30 July 2026
+
+These are the observations from that run. The current suite also covers later regressions, including a single source being counted in two independent groups.
 
 - unit tests: `11/11 OK`;
 - clean fixture: `draft / EVIDENCE_COMPLETE`;

@@ -175,6 +175,36 @@ class OperatingCoreDemoTests(unittest.TestCase):
                 self.assertIsNone(result["handoff"])
                 self.assert_zero_effect_boundary(result)
 
+    def test_unpaired_surrogate_holds_before_lifecycle_write(self) -> None:
+        raw = boundary()
+        raw["evidence"]["facts"][0]["value"] = json.loads(r'"\ud800"')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = _run_boundary_in_directory(raw, root)
+            self.assertEqual(list(root.iterdir()), [])
+        self.assertEqual((result["decision"], result["reason"]), ("held", "boundary-evidence-invalid"))
+        self.assertIsNone(result["lifecycle"])
+        self.assertIsNone(result["handoff"])
+        self.assert_zero_effect_boundary(result)
+
+    def test_relabeling_one_source_holds_before_lifecycle_write(self) -> None:
+        raw = boundary()
+        evidence = raw["evidence"]
+        evidence["required_facts"] = ["account_status"]
+        evidence["min_independent_clusters"] = 2
+        evidence["facts"].append(dict(evidence["facts"][0], cluster="relabeled-record"))
+        raw["evidence_sha256"] = content_hash(evidence)
+        raw["lifecycle"]["fingerprint"] = f"operating-core:{raw['chain_id']}:{raw['evidence_sha256']}"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = _run_boundary_in_directory(raw, root)
+            self.assertEqual(list(root.iterdir()), [])
+        self.assertEqual((result["decision"], result["reason"]), ("held", "evidence-not-draft"))
+        self.assertEqual(result["evidence_decision"]["findings"][0]["kind"], "source_cluster_conflict")
+        self.assertIsNone(result["lifecycle"])
+        self.assertIsNone(result["handoff"])
+        self.assert_zero_effect_boundary(result)
+
     def test_malformed_json_lifecycle_events_hold_before_any_write(self) -> None:
         for events in ([{}], [[]], [None], [1], ["complete", {}]):
             with self.subTest(events=events), tempfile.TemporaryDirectory() as directory:

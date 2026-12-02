@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -215,6 +215,51 @@ class AgentActionAdmissionTests(unittest.TestCase):
         self.assertEqual(result["status"], "held")
         self.assertFalse(result["external_effect"])
         self.assertIsNone(result["receipt"])
+
+    def test_review_claims_require_literal_false(self) -> None:
+        request_bytes = raw(request())
+        commitment, _ = admission.CommitmentOwner().commit(request_bytes)
+        fixture = review(commitment)
+        for field in fixture["claims"]:
+            for value in (0, 0.0):
+                with self.subTest(field=field, value=value):
+                    fixture["claims"][field] = value
+                    result = admission.run(request_bytes, raw(fixture), now=NOW)
+                    self.assertEqual(result["status"], "held")
+                    self.assertEqual(result["reason"], "review-authority-invalid")
+                    self.assertIsNone(result["receipt"])
+            fixture["claims"][field] = False
+
+    def test_review_window_requires_utc_representable_timestamps(self) -> None:
+        request_bytes = raw(request())
+        commitment, _ = admission.CommitmentOwner().commit(request_bytes)
+        for field, stamp in (
+            ("observed_at", "0001-01-01T00:00:00+01:00"),
+            ("expires_at", "9999-12-31T23:59:59-01:00"),
+        ):
+            with self.subTest(field=field):
+                fixture = review(commitment)
+                fixture[field] = stamp
+                result = admission.run(request_bytes, raw(fixture), now=NOW)
+                self.assertEqual(result["status"], "held")
+                self.assertEqual(result["reason"], "review-time-invalid")
+                self.assertIsNone(result["receipt"])
+
+    def test_reference_time_requires_an_aware_representable_instant(self) -> None:
+        request_bytes = raw(request())
+        commitment, _ = admission.CommitmentOwner().commit(request_bytes)
+        fixture_bytes = raw(review(commitment))
+        for reference in (NOW.replace(tzinfo=None), datetime.fromisoformat("0001-01-01T00:00:00+01:00")):
+            with self.subTest(reference=reference):
+                result = admission.run(request_bytes, fixture_bytes, now=reference)
+                self.assertEqual(result["status"], "held")
+                self.assertEqual(result["reason"], "reference-time-invalid")
+                self.assertIsNone(result["receipt"])
+        offset_reference = NOW.astimezone(timezone(timedelta(hours=2)))
+        self.assertEqual(
+            admission.run(request_bytes, fixture_bytes, now=offset_reference),
+            admission.run(request_bytes, fixture_bytes, now=NOW),
+        )
 
     def test_import_surface_has_no_effect_capability(self) -> None:
         source = Path(admission.__file__).read_text(encoding="utf-8")

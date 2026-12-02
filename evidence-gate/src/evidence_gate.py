@@ -42,7 +42,11 @@ def canonical_json(value: Any) -> str:
 
 
 def content_hash(value: Any) -> str:
-    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
+    try:
+        canonical_bytes = canonical_json(value).encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ContractError("input must be representable as UTF-8") from exc
+    return hashlib.sha256(canonical_bytes).hexdigest()
 
 
 def parse_time(value: Any, field: str) -> datetime:
@@ -172,6 +176,12 @@ def evaluate(raw: Any, as_of_text: str) -> dict[str, Any]:
             findings.append(
                 {"fact": required_name, "kind": "conflict", "value_count": len(values)}
             )
+            continue
+        clusters_by_source: dict[str, set[str]] = {}
+        for fact in fresh:
+            clusters_by_source.setdefault(fact.source_id, set()).add(fact.cluster)
+        if any(len(clusters) > 1 for clusters in clusters_by_source.values()):
+            findings.append({"fact": required_name, "kind": "source_cluster_conflict"})
             continue
         clusters = {fact.cluster for fact in fresh}
         if len(clusters) < case.min_independent_clusters:

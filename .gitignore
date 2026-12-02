@@ -3,3 +3,4 @@ __pycache__/
 demo-status.json
 .pytest_cache/
 .venv/
+/proof-report.json

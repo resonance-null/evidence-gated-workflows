@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/jpeg" href="assets/resonance-null.jpg">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Small, runnable examples of AI workflows that stop on incomplete evidence and leave consequential decisions with people.">
   <title>AI workflows people can inspect</title>
@@ -24,22 +25,48 @@
 </head>
 <body>
   <header class="nav shell">
-    <a class="mark" href="#top" aria-label="Home">AI<span> workflows</span></a>
+    <a class="mark" href="#top" aria-label="Home"><img src="assets/resonance-null.jpg" alt="" width="34" height="34">Resonance Null Ø</a>
     <nav aria-label="Primary navigation">
-      <a href="#proof">Examples</a>
+      <a href="#failure-traces">Examples</a>
       <a href="architecture.html">How it works</a>
+      <a href="https://github.com/resonance-null/evidence-gated-workflows">Source and tests</a>
       <a class="language-link" href="index.html" lang="uk">Українська</a>
     </nav>
   </header>
 
   <main id="top">
-    <section class="hero shell">
-      <p class="eyebrow">AI workflows · code, examples, and clear limits</p>
-      <h1>AI can get it wrong.<br><em>The next step should know.</em></h1>
-      <p class="lede">Runnable AI workflow examples expose their inputs, reasons to continue or stop, and decisions that remain with a person. Source, tests and explicit limits are available for inspection.</p>
-      <div class="actions">
-        <a class="button primary" href="https://github.com/DiadkoShmek/evidence-gated-workflows">Explore the code</a>
+    <section class="hero shell" aria-labelledby="project-title">
+      <h1 id="project-title">Evidence-gated Workflows</h1>
+      <p class="lede">This example needs two records: an account status and a policy limit. Select a case to see when the workflow can draft a result and when a person must decide.</p>
+    </section>
+
+    <section id="failure-traces" class="section shell trace-section" aria-labelledby="trace-title" data-signature-moment="evidence-switch">
+      <div class="trace-heading">
+        <h2 id="trace-title">Change the evidence. See the decision.</h2>
       </div>
+      <div class="trace-layout">
+        <noscript><p>With JavaScript off, the complete-record result is shown. The README command runs the other cases locally.</p></noscript>
+        <div class="trace-controls" role="group" aria-label="Synthetic failure trace scenarios">
+          <button class="trace-control is-selected" type="button" disabled data-trace-scenario="clean" aria-pressed="true">Valid evidence</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="missing" aria-pressed="false">Missing evidence</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="stale" aria-pressed="false">Stale evidence</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="conflict" aria-pressed="false">Conflicting evidence</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="risk" aria-pressed="false">Risk-tagged handoff</button>
+        </div>
+        <article class="trace-card" aria-live="polite" aria-atomic="true">
+          <p class="trace-kicker">Checked-in synthetic outcome</p>
+          <h3 data-trace-title>Valid evidence</h3>
+          <dl class="trace-details">
+            <div><dt>Triage outcome</dt><dd data-trace-outcome>draft</dd></div>
+            <div><dt>Named reason</dt><dd data-trace-reason>EVIDENCE_COMPLETE</dd></div>
+            <div><dt>Fixture decision</dt><dd data-trace-decision>draft</dd></div>
+            <div><dt>External action authorized</dt><dd data-trace-authorized>false</dd></div>
+          </dl>
+          <p class="trace-explanation" data-trace-explanation>Complete synthetic evidence can produce a draft; a human still decides any next action.</p>
+        </article>
+      </div>
+      <p class="trace-boundary">Prepared test data, not an assessment of your system. This example runs only in this tab.</p>
+      <details class="trace-method"><summary>Method and technical limits</summary><p class="trace-boundary">Illustrative browser-local replay of the separate checked-in <code>evidence-gate</code> fixtures. The current checked-in explorer source contains no network, storage, or telemetry APIs. It is not Python equivalence, EGOH parity, production safety, certification, client validity, or external authorization.</p></details>
     </section>
 
     <section class="signal">
@@ -116,7 +143,7 @@
     <section id="operating-core" class="section core-section" aria-labelledby="core-title">
       <div class="core-heading"><p class="eyebrow">Operating Core Map</p><h2 id="core-title">See where the decision changes hands.</h2><p>This interactive map follows one example from input to evidence check, bounded work and human review. It is a way to inspect the idea, not a running client system.</p></div>
       <div class="core-layout">
-        <div class="core-controls" role="group" aria-label="Operating core stages"><button class="core-control is-selected" type="button" data-core-stage="system-boundary" aria-pressed="true">01 · System boundary</button><button class="core-control" type="button" data-core-stage="evidence-decision" aria-pressed="false">02 · Evidence decision</button><button class="core-control" type="button" data-core-stage="bounded-lifecycle" aria-pressed="false">03 · Bounded lifecycle</button><button class="core-control" type="button" data-core-stage="human-authority" aria-pressed="false">04 · Human authority</button><button class="core-control" type="button" data-core-stage="receipt-handoff" aria-pressed="false">05 · Receipt / handoff</button></div>
+        <div class="core-controls" role="group" aria-label="Operating core stages"><button class="core-control is-selected" type="button" disabled data-core-stage="system-boundary" aria-pressed="true">01 · System boundary</button><button class="core-control" type="button" disabled data-core-stage="evidence-decision" aria-pressed="false">02 · Evidence decision</button><button class="core-control" type="button" disabled data-core-stage="bounded-lifecycle" aria-pressed="false">03 · Bounded lifecycle</button><button class="core-control" type="button" disabled data-core-stage="human-authority" aria-pressed="false">04 · Human authority</button><button class="core-control" type="button" disabled data-core-stage="receipt-handoff" aria-pressed="false">05 · Receipt / handoff</button></div>
         <article class="core-card" aria-live="polite" aria-atomic="true"><p class="trace-kicker">Checked-in control-surface map</p><h3 data-core-title>System boundary</h3><dl class="core-details"><div><dt>Stage</dt><dd data-core-stage-id>system-boundary</dd></div><div><dt>Public reference</dt><dd data-core-reference>Typed source-to-target boundary</dd></div><div><dt>For a real workflow</dt><dd data-core-input>Named source, target, owner, and schema</dd></div><div><dt>Not claimed</dt><dd data-core-limit>No external system access or production.</dd></div><div><dt>Authority</dt><dd data-core-authority>none</dd></div><div><dt>External action authorized</dt><dd data-core-external>false</dd></div><div><dt>Production</dt><dd data-core-production>false</dd></div><div><dt>Provider observed</dt><dd data-core-provider>false</dd></div></dl></article>
       </div>
       <p class="core-boundary">Browser-local inspection of a checked-in map, not a runtime system, evidence, contract, deployment, provider observation, or permission. It has no network, storage, telemetry, clipboard, navigation, prefill, or submit APIs.</p>
@@ -143,36 +170,6 @@
           <p>Production deployment, client results, security certification, or access to your systems.</p>
         </aside>
       </div>
-    </section>
-
-    <section id="failure-traces" class="section shell trace-section" aria-labelledby="trace-title" data-signature-moment="evidence-switch">
-      <div class="trace-heading">
-        <p class="eyebrow">Try it yourself</p>
-        <h2 id="trace-title">Change the evidence. See the decision.</h2>
-        <p>Choose a test scenario. The example shows a decision and its reason without taking any external action.</p>
-      </div>
-      <div class="trace-layout">
-        <div class="trace-controls" role="group" aria-label="Synthetic failure trace scenarios">
-          <button class="trace-control is-selected" type="button" data-trace-scenario="clean" aria-pressed="true">Valid evidence</button>
-          <button class="trace-control" type="button" data-trace-scenario="missing" aria-pressed="false">Missing evidence</button>
-          <button class="trace-control" type="button" data-trace-scenario="stale" aria-pressed="false">Stale evidence</button>
-          <button class="trace-control" type="button" data-trace-scenario="conflict" aria-pressed="false">Conflicting evidence</button>
-          <button class="trace-control" type="button" data-trace-scenario="risk" aria-pressed="false">Risk-tagged handoff</button>
-        </div>
-        <article class="trace-card" aria-live="polite" aria-atomic="true">
-          <p class="trace-kicker">Checked-in synthetic outcome</p>
-          <h3 data-trace-title>Valid evidence</h3>
-          <dl class="trace-details">
-            <div><dt>Triage outcome</dt><dd data-trace-outcome>draft</dd></div>
-            <div><dt>Named reason</dt><dd data-trace-reason>EVIDENCE_COMPLETE</dd></div>
-            <div><dt>Fixture decision</dt><dd data-trace-decision>draft</dd></div>
-            <div><dt>External action authorized</dt><dd data-trace-authorized>false</dd></div>
-          </dl>
-          <p class="trace-explanation" data-trace-explanation>Complete synthetic evidence can produce a draft; a human still decides any next action.</p>
-        </article>
-      </div>
-      <p class="trace-boundary">Prepared test data, not an assessment of your system. This example runs only in this tab.</p>
-      <details class="trace-method"><summary>Method and technical limits</summary><p class="trace-boundary">Illustrative browser-local replay of the separate checked-in <code>evidence-gate</code> fixtures. The current checked-in explorer source contains no network, storage, or telemetry APIs. It is not Python equivalence, EGOH parity, production safety, certification, client validity, or external authorization.</p></details>
     </section>
 
   </main>

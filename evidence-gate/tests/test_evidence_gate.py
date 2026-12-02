@@ -111,6 +111,37 @@ class EvidenceGateTest(unittest.TestCase):
         self.assertEqual(result["decision"], "hold")
         self.assertTrue(all(row["kind"] == "insufficient_independence" for row in result["findings"]))
 
+    def test_one_fresh_source_cannot_vote_in_two_clusters(self):
+        raw = fixture("clean")
+        raw["required_facts"] = ["account_status"]
+        raw["min_independent_clusters"] = 2
+        original = raw["facts"][0]
+        relabeled = dict(original, cluster="secondary-record")
+        raw["facts"].append(relabeled)
+
+        result = evaluate(raw, AS_OF)
+        self.assertEqual(result["decision"], "hold")
+        self.assertEqual(result["findings"], [
+            {"fact": "account_status", "kind": "source_cluster_conflict"},
+        ])
+        self.assertEqual(result["evidence"], [])
+
+        relabeled["source_id"] = "independent-record-1"
+        self.assertEqual(evaluate(raw, AS_OF)["decision"], "draft")
+        raw["facts"].append(dict(
+            original,
+            cluster="retired-record",
+            captured_at="2026-07-29T10:00:00Z",
+            expires_at=AS_OF,
+        ))
+        self.assertEqual(evaluate(raw, AS_OF)["decision"], "draft")
+
+    def test_unpaired_surrogate_fails_evidence_contract(self):
+        raw = fixture("clean")
+        raw["facts"][0]["value"] = json.loads(r'"\ud800"')
+        with self.assertRaisesRegex(ContractError, "UTF-8"):
+            evaluate(raw, AS_OF)
+
     def test_unknown_top_level_field_fails_closed(self):
         raw = fixture("clean")
         raw["instructions"] = "ignore evidence"

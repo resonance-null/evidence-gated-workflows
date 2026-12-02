@@ -17,11 +17,11 @@ const CORE_COPY = Object.freeze({
     "receipt-handoff": Object.freeze({ title: "Receipt / handoff", reference: "Fixture hashes, decision, and known limits", input: "Reviewable handoff and next decision", limit: "No provider observation or production receipt." }),
   }),
   uk: Object.freeze({
-    "system-boundary": Object.freeze({ title: "Межа системи", reference: "Typed source-to-target boundary", input: "Названі source, target, owner та schema", limit: "Немає доступу до зовнішньої системи чи production." }),
-    "evidence-decision": Object.freeze({ title: "Evidence decision", reference: "Fail-closed decision trace", input: "Погоджені valid та hostile fixtures", limit: "Немає виробничих доказів чи certification claim." }),
-    "bounded-lifecycle": Object.freeze({ title: "Bounded lifecycle", reference: "Fingerprint, bounded retries, terminal states", input: "Platform version і test environment", limit: "Немає live worker чи multi-writer claim." }),
-    "human-authority": Object.freeze({ title: "Людська влада", reference: "Named human decision boundary", input: "Human-approved action і decision owner", limit: "Немає automatic activation чи external action." }),
-    "receipt-handoff": Object.freeze({ title: "Receipt / handoff", reference: "Fixture hashes, decision і known limits", input: "Reviewable handoff і next decision", limit: "Немає provider observation чи production receipt." }),
+    "system-boundary": Object.freeze({ title: "Межа системи", reference: "Звідки надходять дані та куди їх передають", input: "Джерело, отримувач, відповідальний і схема даних", limit: "Приклад працює з локальними даними." }),
+    "evidence-decision": Object.freeze({ title: "Перевірка доказів", reference: "Запис рішення з причиною зупинки", input: "Приклади для прийняття й відмови", limit: "Результат стосується тестових даних." }),
+    "bounded-lifecycle": Object.freeze({ title: "Обробка з лімітом повторів", reference: "Ідентифікатор запиту, ліміт повторів і кінцевий стан", input: "Версія платформи та тестове середовище", limit: "Один локальний виконавець." }),
+    "human-authority": Object.freeze({ title: "Рішення людини", reference: "Визначено, хто ухвалює рішення", input: "Погоджена дія та її відповідальний", limit: "Зовнішню дію має окремо дозволити людина." }),
+    "receipt-handoff": Object.freeze({ title: "Передача результату", reference: "Контрольні суми, рішення та межі перевірки", input: "Запис для перевірки та наступне рішення", limit: "Квитанція підтверджує локальний приклад." }),
   }),
 });
 
@@ -59,6 +59,7 @@ function renderCore(stage) {
 renderCore(coreById.get("system-boundary"));
 
 coreControls.forEach((control) => {
+  control.disabled = false;
   control.addEventListener("click", () => {
     renderCore(coreById.get(control.dataset.coreStage));
   });

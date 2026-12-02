@@ -9,6 +9,9 @@ IDs and contents must be unique, every digest is recomputed, ranking is
 deterministic, and non-review effects return no retrieved context. Output is
 raw-free metadata containing source IDs, source hashes and overlap counts.
 
+A batch accepts 1–256 sources. The first excess source stops collection with
+`source-family-too-large`, including when the caller provides an iterator.
+
 ```bash
 python3 -m unittest -v test_bounded_rag_review.py
 python3 run_demo.py

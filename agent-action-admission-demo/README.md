@@ -8,6 +8,9 @@ Only an exact, time-bounded synthetic review fixture bound to that commitment
 allows the pure simulator to run. The result is a raw-free
 `review-required` receipt. It never calls the named tool and grants no human,
 provider, network, filesystem, deployment, or external-effect authority.
+Each authority claim must be JSON `false`. Review timestamps and any supplied
+evaluation time must carry a timezone and represent an instant in the supported
+UTC date range.
 
 ```bash
 python3 -m unittest discover -s tests -v

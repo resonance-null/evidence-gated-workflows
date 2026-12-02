@@ -7,7 +7,7 @@ import io
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -26,6 +26,7 @@ from egoh_demo import (  # noqa: E402
     read_journal,
     record_decision,
     run_scenario,
+    sha256_json,
     validate_readonly_observation_target,
     zero_effect_counters,
 )
@@ -225,6 +226,76 @@ class EgoHDemoAcceptanceTests(unittest.TestCase):
                 result = decide(raw, now=NOW)
                 self.assertEqual((result["decision"], result["reason"]), ("held", "evidence-boundary-invalid"))
                 self.assertFalse(result["external_action"])
+
+    def test_18_freshness_changes_do_not_conflict_with_prior_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            journal = owned_journal(temp)
+            path = fixture("valid-review")
+            early = run_scenario(path, journal, now=NOW - timedelta(hours=1))
+            fresh = run_scenario(path, journal, now=NOW)
+            expired = run_scenario(path, journal, now=NOW + timedelta(days=1))
+            rows = read_journal(journal)
+        self.assertEqual(early["decision"]["reason"], "evidence-stale")
+        self.assertEqual(fresh["decision"]["decision"], "review-required")
+        self.assertEqual(fresh["handoff"]["journal_event_sha256"], rows[1]["event_sha256"])
+        self.assertEqual(expired["decision"]["reason"], "evidence-stale")
+        self.assertIsNone(expired["handoff"])
+        self.assertTrue(expired["journal"]["replayed"])
+        self.assertEqual(expired["journal"]["event_sha256"], early["journal"]["event_sha256"])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1]["predecessor_event_sha256"], rows[0]["event_sha256"])
+
+    def test_19_distinct_hold_reasons_are_not_replays(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            journal = owned_journal(temp)
+            path = fixture("valid-review")
+            scenario = json.loads(path.read_text(encoding="utf-8"))
+            stale = decide(scenario, now=NOW + timedelta(days=1))
+            first, _ = record_decision(journal, stale)
+            scenario["tool_intent"] = "unknown-tool"
+            denied = decide(scenario, now=NOW)
+            second, replayed = record_decision(journal, denied)
+            retried, replayed_again = record_decision(journal, denied)
+            self.assertEqual(read_journal(journal), [first, second])
+        self.assertFalse(replayed)
+        self.assertEqual(second["reason"], "tool-denied")
+        self.assertEqual(second["predecessor_event_sha256"], first["event_sha256"])
+        self.assertTrue(replayed_again)
+        self.assertEqual(retried, second)
+
+    def test_20_existing_evidence_binding_replays_and_conflicts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            journal = owned_journal(temp)
+            example = ROOT / "public-pack" / "example-valid-review.journal.jsonl"
+            journal.path.write_bytes(example.read_bytes())
+            repeated = self.run_fixture("valid-review", journal)
+            self.assertTrue(repeated["journal"]["replayed"])
+            self.assertEqual(journal.path.read_bytes(), example.read_bytes())
+            expired = run_scenario(fixture("valid-review"), journal, now=NOW + timedelta(days=1))
+            self.assertEqual(expired["decision"]["reason"], "evidence-stale")
+            self.assertFalse(expired["journal"]["replayed"])
+            self.assertIsNone(expired["handoff"])
+            current_bytes = journal.path.read_bytes()
+            self.assertTrue(current_bytes.startswith(example.read_bytes()))
+            scenario = json.loads(fixture("valid-review").read_text(encoding="utf-8"))
+            scenario["evidence"]["projection"]["field_count"] += 1
+            scenario["evidence_sha256"] = sha256_json(scenario["evidence"])
+            changed = decide(scenario, now=NOW)
+            self.assertEqual(changed["decision"], "review-required")
+            with self.assertRaisesRegex(ValidationError, "journal-scenario-conflict"):
+                record_decision(journal, changed)
+            self.assertEqual(journal.path.read_bytes(), current_bytes)
+
+    def test_21_invalid_time_inputs_are_named_holds(self) -> None:
+        scenario = json.loads(fixture("valid-review").read_text(encoding="utf-8"))
+        for reference in (NOW.replace(tzinfo=None), datetime.fromisoformat("0001-01-01T00:00:00+01:00")):
+            with self.subTest(reference=reference):
+                result = decide(scenario, now=reference)
+                self.assertEqual((result["decision"], result["reason"]), ("held", "reference-time-invalid"))
+        scenario["evidence"]["observed_at"] = "0001-01-01T00:00:00+01:00"
+        scenario["evidence_sha256"] = sha256_json(scenario["evidence"])
+        result = decide(scenario, now=NOW)
+        self.assertEqual((result["decision"], result["reason"]), ("held", "timestamp-invalid"))
 
 
 if __name__ == "__main__":
