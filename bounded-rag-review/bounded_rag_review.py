@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+from itertools import islice
 import json
 import re
 from typing import Iterable
@@ -17,6 +18,9 @@ TOKEN_RE = re.compile(r"[a-z0-9_]+")
 SOURCE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 DIGEST_RE = re.compile(r"[0-9a-f]{64}")
 NON_SIGNAL_TOKENS = frozenset({"a", "an", "and", "are", "do", "for", "how", "i", "in", "is", "of", "the", "to", "what"})
+MAX_SOURCES = 256
+
+
 class ReviewHold(ValueError):
     """The local request or source family cannot be admitted."""
 
@@ -86,9 +90,11 @@ def _strict_object(raw: bytes) -> dict[str, object]:
 
 
 def _validated_records(records: Iterable[SourceRecord]) -> tuple[SourceRecord, ...]:
-    family = tuple(records)
-    if not family or len(family) > 256:
+    family = tuple(islice(records, MAX_SOURCES + 1))
+    if not family:
         raise ReviewHold("source-family-empty")
+    if len(family) > MAX_SOURCES:
+        raise ReviewHold("source-family-too-large")
     ids: set[str] = set()
     hashes: set[str] = set()
     canonical: list[SourceRecord] = []

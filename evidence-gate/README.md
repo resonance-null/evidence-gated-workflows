@@ -60,19 +60,22 @@ Excerpt from the clean input (the runnable fixture also contains `policy_limit`)
 
 Output includes the decision, reason, findings, evidence trace, normalized input
 hash, and explicit `external_action_authorized=false`.
+Fresh rows for the same required fact must agree on each source's cluster.
+Conflicting assignments produce `hold` with `source_cluster_conflict`.
 
 ## Architecture
 
 `JSON input → strict decoder → evidence checks → risk boundary → decision trace`
 
 See [architecture](docs/architecture.md) and [limits](docs/limits.md).
-The latest local receipt is recorded in [proof](docs/proof.md).
+[Run the checks](docs/proof.md) or inspect the recorded results from July 2026.
 
 ## Verified
 
 - strict top-level and fact schemas;
 - timezone-aware timestamps;
-- missing, stale, conflict, and independence holds;
+- missing, stale, value conflict, source-cluster conflict, and independence holds;
+- rejection of evidence that cannot be hashed as UTF-8;
 - an explicit human-escalation state for bounded risk tags;
 - deterministic output and stable content hashes;
 - finite local stress run;

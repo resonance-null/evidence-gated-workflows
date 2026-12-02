@@ -19,13 +19,13 @@
 - Input must use one exact schema; unknown instruction-shaped fields fail closed.
 - Evidence is admissible only at the caller-supplied, timezone-aware `as_of` boundary.
 - Multiple fresh values for one required fact are a conflict, not a majority vote.
-- Independence is measured by declared source clusters, not raw URL/source count.
+- The gate counts declared clusters after checking that each source has a single cluster among the fresh rows for that required fact.
 - No decision authorizes an external action.
 
 ## Failure modes
 
 - malformed or widened input → `ContractError`;
-- missing/stale/conflicting/under-independent fact → `hold` trace;
+- missing/stale/conflicting/under-independent fact or conflicting fresh source-cluster assignments → `hold` trace;
 - high-risk complete case → `escalate`;
 - stress drift or time overflow → non-zero exit.
 

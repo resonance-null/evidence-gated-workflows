@@ -155,10 +155,13 @@ vm.runInNewContext(fs.readFileSync(sourcePath, "utf8"), { document, Map, Object,
   filename: sourcePath,
 });
 const initial = snapshot();
-const risk = controls.find((control) => control.dataset.traceScenario === "risk");
-if (!risk || typeof risk.handlers.click !== "function") throw new Error("missing risk click handler");
-risk.handlers.click();
-console.log(JSON.stringify({ initial, risk: snapshot() }));
+const samples = {};
+for (const control of controls) {
+  if (typeof control.handlers.click !== "function") throw new Error("missing click handler");
+  control.handlers.click();
+  samples[control.dataset.traceScenario] = snapshot();
+}
+console.log(JSON.stringify({ initial, risk: samples.risk, samples }));
 '''
     completed = subprocess.run(
         ["node", "-e", harness, language, str(PROOF_EXPERIENCE)],
@@ -293,17 +296,31 @@ class PublicationCandidateTest(unittest.TestCase):
             detail = re.search(r'<details class="trace-method">(.*?)</details>', page, re.DOTALL)
             self.assertIsNotNone(detail)
             self.assertIn("<summary>", detail[1])
-            self.assertIn("EGOH parity", detail[1])
+            self.assertIn("EGOH", detail[1])
 
-    def test_repository_overview_is_short_and_keeps_local_example_routes(self) -> None:
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertLess(len(readme.split()), 450)
-        for target in re.findall(r"!?\[[^]]*\]\(([^)]+)\)", readme):
-            if target.startswith(("https://", "#")):
-                continue
-            destination = (ROOT / target.split("#")[0]).resolve()
-            self.assertTrue(destination.is_relative_to(ROOT.resolve()))
-            self.assertTrue(destination.is_file(), target)
+    def test_both_readmes_route_to_all_modules_and_reproducible_decisions(self) -> None:
+        modules = {path.name for path in ROOT.iterdir() if (path / "README.md").is_file()}
+        decisions = {case: evaluate_evidence_fixture(case) for case in ("clean", "missing", "risk")}
+        for name in ("README.md", "README.uk.md"):
+            readme = (ROOT / name).read_text(encoding="utf-8")
+            targets = re.findall(r"!?\[[^]]*\]\(([^)]+)\)", readme)
+            for module in modules:
+                self.assertIn(f"{module}/README.md", targets)
+            for target in targets:
+                if target.startswith(("https://", "#")):
+                    continue
+                destination = (ROOT / target.split("#")[0]).resolve()
+                self.assertTrue(destination.is_relative_to(ROOT.resolve()))
+                self.assertTrue(destination.is_file(), target)
+            for case, outcome in decisions.items():
+                row = next(line for line in readme.splitlines() if f"evidence-gate/fixtures/{case}.json)" in line)
+                self.assertIn(f'`{outcome["decision"]}`', row)
+                self.assertIn(f'`{outcome["reason"]}`', row)
+                self.assertIs(outcome["external_action_authorized"], False)
+            self.assertIn("--input evidence-gate/fixtures/missing.json --as-of " + TRACE_AS_OF, readme)
+            self.assertIn("python3 run_proof.py --json", readme)
+            self.assertIn("manifest_tree_sha256", readme)
+            self.assertIn("#failure-traces", readme)
 
     def test_technical_case_study_is_indexable_bounded_and_linked(self) -> None:
         case_study = CASE_STUDY.read_text(encoding="utf-8")
@@ -394,7 +411,7 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertIn("external authority  → false unless separately granted", page)
         self.assertIn("do not prove production safety", page)
         self.assertIn(
-            '<a class="button secondary" href="https://github.com/DiadkoShmek/evidence-gated-workflows">Run the public proof</a>',
+            '<a class="button secondary" href="https://github.com/resonance-null/evidence-gated-workflows">Run the public proof</a>',
             page,
         )
         self.assertNotIn("/releases/tag/", page)
@@ -414,7 +431,7 @@ class PublicationCandidateTest(unittest.TestCase):
     def test_public_pages_offer_project_navigation_without_outreach(self) -> None:
         for path in (LANDING, LANDING_EN, CASE_STUDY, ARCHITECTURE, AI_SYSTEMS_SPRINT):
             page = path.read_text(encoding="utf-8")
-            self.assertIn('href="https://github.com/DiadkoShmek/evidence-gated-workflows', page)
+            self.assertIn('href="https://github.com/resonance-null/evidence-gated-workflows', page)
             for item in (
                 "issues/new?template=", "mailto:", 'href="https://github.com/DiadkoShmek"',
                 'id="intake"', "intake-experience.js",
@@ -485,6 +502,9 @@ class PublicationCandidateTest(unittest.TestCase):
             cached = Path(directory) / "nested" / ".pytest_cache" / "generated.pyc"
             cached.parent.mkdir(parents=True)
             cached.write_bytes(b"synthetic-cache")
+            ignored = Path(directory) / ".venv" / "probe.txt"
+            ignored.parent.mkdir()
+            ignored.write_text("synthetic scratch", encoding="utf-8")
             self.assertTrue(is_excluded(ROOT, cached))
             self.assertEqual(manifest_payload(ROOT), baseline)
 
@@ -506,7 +526,7 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertEqual(
                 set(re.findall(r'https://[^"< ]+', page)),
                 {
-                    "https://github.com/DiadkoShmek/evidence-gated-workflows",
+                    "https://github.com/resonance-null/evidence-gated-workflows",
                     "https://resonance-null.github.io/evidence-gated-workflows/",
                     "https://resonance-null.github.io/evidence-gated-workflows/en.html",
                     "https://schema.org",
@@ -517,10 +537,12 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertEqual(main.group(0).count("$1,500"), 0)  # type: ignore[union-attr]
             self.assertLess(len(page.encode("utf-8")), 32 * 1024)
         self.assertTrue(PROOF_EXPERIENCE.is_file())
-        self.assertIn("AI-процеси · код, приклади й чесні межі", landing)
-        self.assertIn("AI workflows · code, examples, and clear limits", english)
+        for page in (landing, english):
+            self.assertIn('href="#failure-traces"', page)
+            self.assertLess(page.index('id="failure-traces"'), page.index('id="operating-core"'))
+            self.assertIn('<noscript>', page)
+            self.assertIn('src="assets/resonance-null.jpg"', page)
         self.assertIn("does not prove", english)
-        self.assertIn("Ілюстративне browser-local відтворення", landing)
         self.assertNotIn("url(", style.lower())
         self.assertNotIn("@import", style.lower())
         for page in (landing, english):
@@ -532,7 +554,7 @@ class PublicationCandidateTest(unittest.TestCase):
 
     def test_bilingual_discovery_metadata_is_exact_static_and_scope_bound(self) -> None:
         base = "https://resonance-null.github.io/evidence-gated-workflows/"
-        repository_url = "https://github.com/DiadkoShmek/evidence-gated-workflows"
+        repository_url = "https://github.com/resonance-null/evidence-gated-workflows"
         expected_by_page = (
             (
                 LANDING.read_text(encoding="utf-8"),
@@ -681,11 +703,11 @@ class PublicationCandidateTest(unittest.TestCase):
                 "receipt-handoff": ("Receipt / handoff", "Fixture hashes, decision, and known limits", "Reviewable handoff and next decision", "No provider observation or production receipt."),
             },
             "uk": {
-                "system-boundary": ("Межа системи", "Typed source-to-target boundary", "Названі source, target, owner та schema", "Немає доступу до зовнішньої системи чи production."),
-                "evidence-decision": ("Evidence decision", "Fail-closed decision trace", "Погоджені valid та hostile fixtures", "Немає виробничих доказів чи certification claim."),
-                "bounded-lifecycle": ("Bounded lifecycle", "Fingerprint, bounded retries, terminal states", "Platform version і test environment", "Немає live worker чи multi-writer claim."),
-                "human-authority": ("Людська влада", "Named human decision boundary", "Human-approved action і decision owner", "Немає automatic activation чи external action."),
-                "receipt-handoff": ("Receipt / handoff", "Fixture hashes, decision і known limits", "Reviewable handoff і next decision", "Немає provider observation чи production receipt."),
+                "system-boundary": ("Межа системи", "Звідки надходять дані та куди їх передають", "Джерело, отримувач, відповідальний і схема даних", "Приклад працює з локальними даними."),
+                "evidence-decision": ("Перевірка доказів", "Запис рішення з причиною зупинки", "Приклади для прийняття й відмови", "Результат стосується тестових даних."),
+                "bounded-lifecycle": ("Обробка з лімітом повторів", "Ідентифікатор запиту, ліміт повторів і кінцевий стан", "Версія платформи та тестове середовище", "Один локальний виконавець."),
+                "human-authority": ("Рішення людини", "Визначено, хто ухвалює рішення", "Погоджена дія та її відповідальний", "Зовнішню дію має окремо дозволити людина."),
+                "receipt-handoff": ("Передача результату", "Контрольні суми, рішення та межі перевірки", "Запис для перевірки та наступне рішення", "Квитанція підтверджує локальний приклад."),
             },
         }
         pages = {"en": LANDING_EN.read_text(encoding="utf-8"), "uk": LANDING.read_text(encoding="utf-8")}
@@ -738,29 +760,22 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertNotIn(forbidden, source)
 
     def test_failure_trace_explorer_replays_only_checked_in_synthetic_outcomes(self) -> None:
-        landing = LANDING.read_text(encoding="utf-8")
-        experience = PROOF_EXPERIENCE.read_text(encoding="utf-8")
-        for scenario in ("clean", "missing", "stale", "conflict", "risk"):
-            outcome = evaluate_evidence_fixture(scenario)
-            self.assertFalse(outcome["external_action_authorized"])
-            trace_pattern = re.compile(
-                rf'id: "{scenario}".*?'
-                rf'outcome: "{outcome["decision"]}".*?'
-                rf'reason: "{outcome["reason"]}".*?'
-                rf'fixtureDecision: "{outcome["decision"]}".*?'
-                r'externalActionAuthorized: false',
-                re.DOTALL,
-            )
-            self.assertRegex(experience, trace_pattern)
-            self.assertIn(f'data-trace-scenario="{scenario}"', landing)
-        self.assertEqual(experience.count('externalActionAuthorized: false'), 5)
-        self.assertIn("окремих зафіксованих <code>evidence-gate</code> fixtures", landing)
-        self.assertIn("Поточний source explorer не має network, storage або telemetry APIs", landing)
-        self.assertIn("Це не Python equivalence, EGOH parity, production safety, certification, client validity чи external authorization", landing)
+        cases = ("clean", "missing", "stale", "conflict", "risk")
+        expected = {case: evaluate_evidence_fixture(case) for case in cases}
+        for language in ("uk", "en"):
+            samples = replay_failure_trace_explorer_dom(language)["samples"]
+            self.assertEqual(list(samples), list(cases))
+            for case, result in expected.items():
+                with self.subTest(language=language, case=case):
+                    actual = samples[case]
+                    self.assertEqual(actual["outcome"], result["decision"])
+                    self.assertEqual(actual["reason"], result["reason"])
+                    self.assertEqual(actual["decision"], result["decision"])
+                    self.assertEqual(actual["authorized"], canonical_json(result["external_action_authorized"]))
+                    self.assertEqual([item["id"] for item in actual["controls"] if item["ariaPressed"] == "true"], [case])
 
     def test_failure_trace_initial_dom_matches_canonical_clean_fixture(self) -> None:
         landing = LANDING_EN.read_text(encoding="utf-8")
-        experience = PROOF_EXPERIENCE.read_text(encoding="utf-8")
         clean = evaluate_evidence_fixture("clean")
         expected = {
             "title": "Valid evidence",
@@ -785,14 +800,8 @@ class PublicationCandidateTest(unittest.TestCase):
             landing,
         )
         self.assertEqual(selected, ["clean"])
-        initial_render = 'renderTrace(traceById.get("clean"));'
-        click_binding = "traceControls.forEach((control) => {\n  control.addEventListener"
-        self.assertIn(initial_render, experience)
-        self.assertIn(click_binding, experience)
-        self.assertLess(
-            experience.index(initial_render),
-            experience.index(click_binding),
-        )
+        rendered = replay_failure_trace_explorer_dom("en")["initial"]
+        self.assertEqual({field: rendered[field] for field in tags}, actual)
 
     def test_ukrainian_failure_trace_static_bootstrap_is_complete_and_selected_clean(self) -> None:
         landing = LANDING.read_text(encoding="utf-8")
@@ -803,7 +812,7 @@ class PublicationCandidateTest(unittest.TestCase):
             "reason": clean["reason"],
             "decision": clean["decision"],
             "authorized": canonical_json(clean["external_action_authorized"]),
-            "explanation": "Повний синтетичний доказ може дати draft; будь-яку наступну дію все одно вирішує людина.",
+            "explanation": "Обидва записи чинні. Можна підготувати чернетку, а подальшу дію вирішує людина.",
         }
         tags = {
             "title": "h3", "outcome": "dd", "reason": "dd", "decision": "dd",
@@ -815,6 +824,8 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertIsNotNone(match, field)
             actual[field] = match.group(1)  # type: ignore[union-attr]
         self.assertEqual(actual, expected)
+        rendered = replay_failure_trace_explorer_dom("uk")["initial"]
+        self.assertEqual({field: rendered[field] for field in tags}, actual)
         self.assertEqual(
             re.findall(
                 r'<button[^>]+data-trace-scenario="([^"]+)"[^>]+aria-pressed="(true|false)"[^>]*>([^<]+)</button>',
@@ -830,12 +841,12 @@ class PublicationCandidateTest(unittest.TestCase):
         )
         for label in (
             "Зафіксований синтетичний результат",
-            "Результат triage",
-            "Названа причина",
-            "Рішення fixture",
+            "Рішення перевірки",
+            "Код причини",
+            "Рішення у тестових даних",
             "Зовнішня дія дозволена",
-            "Ілюстративне browser-local відтворення окремих зафіксованих <code>evidence-gate</code> fixtures.",
-            "Поточний source explorer не має network, storage або telemetry APIs.",
+            "Браузер показує очікувані результати п’яти тестових прикладів <code>evidence-gate</code>.",
+            "Перемикання працює у вкладці без мережевих запитів, збереження даних і телеметрії.",
         ):
             self.assertIn(label, landing)
 
@@ -925,7 +936,12 @@ class PublicationCandidateTest(unittest.TestCase):
         verify_block, deploy_block = workflow.split("\n  deploy:\n", 1)
         self.assertIn("needs: verify", workflow)
         self.assertIn("run: python3 run_proof.py", verify_block)
-        self.assertIn("path: docs", verify_block)
+        stage = 'git archive --format=tar "$GITHUB_SHA" docs'
+        staged_directory = "path: ${{ steps.site.outputs.directory }}"
+        self.assertIn(stage, verify_block)
+        self.assertIn(staged_directory, verify_block)
+        self.assertLess(verify_block.index("run: python3 run_proof.py"), verify_block.index(stage))
+        self.assertLess(verify_block.index(stage), verify_block.index("actions/upload-pages-artifact@"))
         self.assertIn("contents: read", workflow)
         self.assertIn("pages: write", workflow)
         self.assertIn("id-token: write", workflow)
@@ -958,8 +974,7 @@ class PublicationCandidateTest(unittest.TestCase):
     def test_proof_contract_declares_and_provisions_node_runtime_exactly(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Python 3.12 and Node 24.14.0", readme)
-        self.assertIn("Python standard library and\nno installed packages", readme)
-        self.assertIn("built-in `vm`, not npm or installed JavaScript packages", readme)
+        self.assertIn("python3 run_proof.py --json", readme)
         expected_actions = (
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
             "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97",
@@ -1001,12 +1016,11 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertNotIn(retired_pin, combined)
 
     def test_one_command_proof_pins_valid_fixture_epoch_and_expected_decision(self) -> None:
-        runner = (ROOT / "run_proof.py").read_text(encoding="utf-8")
-        self.assertIn('ROOT / "bounded-rag-review"', runner)
-        self.assertIn('"test_bounded_rag_review.py"', runner)
-        self.assertIn('"2026-07-31T12:01:00+00:00"', runner)
-        self.assertIn('"--expect-decision"', runner)
-        self.assertIn('"review-required"', runner)
+        from run_proof import PROOF_STEPS
+
+        self.assertIn((ROOT / "bounded-rag-review", ("-m", "unittest", "-v", "test_bounded_rag_review.py")), PROOF_STEPS)
+        self.assertIn((EGOH, ("run_demo.py", "--scenario", "valid-review", "--as-of",
+                              "2026-07-31T12:01:00+00:00", "--expect-decision", "review-required")), PROOF_STEPS)
         environment = dict(os.environ)
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
         completed = subprocess.run(
@@ -1070,7 +1084,13 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertTrue(path.is_file(), path.name)
             self.assertFalse(path.is_symlink(), path.name)
             relative = str(path.relative_to(ROOT))
-            for match in PRIVATE_MARKER.finditer(path.read_text(encoding="utf-8")):
+            if relative == "docs/assets/resonance-null.jpg":
+                raw = path.read_bytes()
+                self.assertTrue(raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")))
+                text = raw.decode("latin-1")  # Keep ASCII metadata visible to the same scan.
+            else:
+                text = path.read_text(encoding="utf-8")
+            for match in PRIVATE_MARKER.finditer(text):
                 findings.append((relative, match.group(0)))
         self.assertEqual(findings, [])
 

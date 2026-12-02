@@ -28,9 +28,16 @@ jobs:
           node-version: "24.14.0"
       - run: python3 run_proof.py
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - name: Stage committed Pages files
+        id: site
+        shell: bash
+        run: |
+          site_dir="$(mktemp -d "$RUNNER_TEMP/evidence-pages.XXXXXX")"
+          git archive --format=tar "$GITHUB_SHA" docs | tar -xf - -C "$site_dir" --strip-components=1
+          printf 'directory=%s\n' "$site_dir" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: docs
+          path: ${{ steps.site.outputs.directory }}
 
   deploy:
     needs: verify

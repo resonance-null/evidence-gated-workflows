@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/jpeg" href="assets/resonance-null.jpg">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Four places where an AI workflow can go wrong after the model responds, with concrete refusal paths and a runnable public reference.">
   <title>Where AI workflows need a clear stop</title>
@@ -19,7 +20,7 @@
 </head>
 <body>
   <header class="nav shell">
-    <a class="mark" href="en.html" aria-label="Home">AI<span> workflows</span></a>
+    <a class="mark" href="en.html" aria-label="Home"><img src="assets/resonance-null.jpg" alt="" width="34" height="34">Resonance Null Ø</a>
     <nav aria-label="AI systems navigation">
       <a href="#seams">Four seams</a>
       <a href="#delivery">Delivery</a>
@@ -34,7 +35,7 @@
         <h1>Your model is not<br><em>the whole system.</em></h1>
         <p class="lede">The expensive failure often happens one step later: memory enters the wrong context, retrieval loses its source, an evaluation promotes the wrong revision, or a tool call leaves an uncertain effect. These are places where a system needs a clear reason to continue or stop.</p>
         <div class="actions">
-          <a class="button secondary" href="https://github.com/DiadkoShmek/evidence-gated-workflows">Run the public proof</a>
+          <a class="button secondary" href="https://github.com/resonance-null/evidence-gated-workflows">Run the public proof</a>
         </div>
       </header>
 
@@ -54,7 +55,7 @@
           <h3>3. Tool or model result → external effect</h3>
           <p><strong>Bind:</strong> request identity, tool/schema version, arguments, result, attempt history, known effect identity, and explicit action authority.</p>
           <p><strong>Refuse:</strong> schema-valid but unowned calls, ambiguous retries, unknown outcomes, duplicate effects, conflicting receipts, or a review record presented as execution permission.</p>
-          <p><strong>Runnable reference:</strong> the checked-in <a href="https://github.com/DiadkoShmek/evidence-gated-workflows/tree/main/agent-action-admission-demo">agent action admission demo</a> commits a typed synthetic request, exact pre-state and simulator contract before a deterministic local transition. It grants no real tool or effect authority.</p>
+          <p><strong>Runnable reference:</strong> the checked-in <a href="https://github.com/resonance-null/evidence-gated-workflows/tree/main/agent-action-admission-demo">agent action admission demo</a> commits a typed synthetic request, exact pre-state and simulator contract before a deterministic local transition. It grants no real tool or effect authority.</p>
 
           <h3>4. Workflow or sandbox state → later continuation</h3>
           <p><strong>Bind:</strong> workflow revision, step/attempt identity, input and output artifacts, persisted state or volume generation, terminal status, and the next eligible step.</p>
@@ -110,7 +111,7 @@ proof command       → green from a clean checkout</code></pre>
 
   <footer class="shell">
     <span>AI systems proof engineering</span>
-    <span><a href="en.html">Home</a> · <a href="architecture.html">Architecture</a> · <a href="case-study.html">Case study</a> · <a href="https://github.com/DiadkoShmek/evidence-gated-workflows">Public proof</a></span>
+    <span><a href="en.html">Home</a> · <a href="architecture.html">Architecture</a> · <a href="case-study.html">Case study</a> · <a href="https://github.com/resonance-null/evidence-gated-workflows">Public proof</a></span>
   </footer>
 </body>
 </html>

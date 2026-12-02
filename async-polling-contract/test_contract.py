@@ -26,6 +26,12 @@ class PollingContractTests(unittest.TestCase):
         path = Path(directory.name) / "status.json"
         return PollingController(FakeComfyUI(), StatusStore(path), PollConfig(max_attempts=4, base_backoff_seconds=2, timeout_seconds=10), clock), path
 
+    def test_poll_limits_require_positive_integers(self) -> None:
+        for field in ("max_attempts", "base_backoff_seconds", "timeout_seconds"):
+            for value in (0, -1, True, 1.5, float("nan"), float("inf")):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    PollConfig(**{field: value})
+
     def test_complete_persists_and_reuses_fingerprint(self) -> None:
         controller, path = self.controller()
         first = controller.submit_and_poll("same-input", ["queued", "running", "complete"])
@@ -36,6 +42,31 @@ class PollingContractTests(unittest.TestCase):
         self.assertEqual(second["prompt_id"], first["prompt_id"])
         stored = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(stored["same-input"]["state"], "complete")
+
+    def test_output_identifiers_from_a_complete_reply_are_persisted(self) -> None:
+        controller, path = self.controller()
+        outputs = ["generated-1.png", "generated-2.png"]
+        result = controller.submit_and_poll("reply", [{"state": "complete", "outputs": outputs}])
+        self.assertEqual(result["state"], "complete")
+        self.assertEqual(result["outputs"], outputs)
+        self.assertIsNot(result["outputs"], outputs)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["reply"], result)
+
+    def test_invalid_poll_response_crashes_and_persists_without_retry(self) -> None:
+        invalid_responses = [
+            {}, {"state": []}, {"state": "unknown"}, {"state": "complete"},
+            *({"state": "complete", "outputs": outputs} for outputs in (
+                [], None, "generated.png", [""], ["   "], [False], [{}],
+            )),
+        ]
+        for response in invalid_responses:
+            with self.subTest(response=response):
+                controller, path = self.controller()
+                result = controller.submit_and_poll("invalid", ["queued", response, "complete"])
+                self.assertEqual((result["state"], result["attempts"], result["outputs"]), ("crashed", 2, []))
+                self.assertEqual(result["history"][-1], {"attempt": 2, "state": "invalid_response"})
+                self.assertEqual(result["retry_delays_seconds"], [2])
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["invalid"], result)
 
     def test_transport_crashes_are_bounded_with_exponential_backoff(self) -> None:
         controller, _ = self.controller()

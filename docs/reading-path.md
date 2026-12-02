@@ -1,11 +1,10 @@
 # Reading path
 
-The public entry should show one understandable decision before asking the visitor to inspect implementation detail.
+The project starts at the bilingual repository README. A reader can inspect a
+fixture, run the exact command and compare the decision before opening this
+optional browser demo.
 
-- **Observed:** the landing page previously exposed the technical map and large planning JSON by default.
-- **Intent:** a compact project overview with evidence available on demand.
-- **Design decision:** keep the evidence-switch example visible; place the map and planning tool in native, initially closed disclosures. Do not remove their limits or change their execution rules.
-
-Reading order: problem → small examples → one interactive evidence decision → optional technical detail.
-
-The evidence switch is the signature interaction: changing the input case changes the displayed decision and reason. Native disclosures must work with keyboard input and without motion. Both language versions retain the same runtime selectors and static fallbacks. No new dependencies, tracking or external actions are introduced.
+Both landing pages link directly to `#failure-traces`. The five scenarios use
+the same reason codes as the checked-in Python examples. Both languages show
+the initial result without JavaScript. The advanced map is a native disclosure.
+Neither explorer stores input or calls a provider.

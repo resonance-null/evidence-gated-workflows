@@ -130,7 +130,10 @@ def parse_utc(value: object) -> datetime:
         raise ValidationError("timestamp-invalid") from exc
     if parsed.tzinfo is None:
         raise ValidationError("timestamp-timezone-required")
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise ValidationError("timestamp-invalid") from exc
 
 
 def _exact_keys(value: object, keys: set[str], code: str) -> dict[str, Any]:
@@ -267,7 +270,13 @@ def decide(scenario_value: object, *, now: datetime | None = None) -> dict[str, 
     if actual_digest != scenario["evidence_sha256"]:
         return _safe_held("evidence-digest-mismatch", scenario["scenario_id"])
     observed_at = parse_utc(scenario["evidence"]["observed_at"])
-    reference = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    reference = datetime.now(timezone.utc) if now is None else now
+    try:
+        if not isinstance(reference, datetime) or reference.utcoffset() is None:
+            return _safe_held("reference-time-invalid", scenario["scenario_id"])
+        reference = reference.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        return _safe_held("reference-time-invalid", scenario["scenario_id"])
     age_seconds = (reference - observed_at).total_seconds()
     if age_seconds < 0 or age_seconds > scenario["evidence"]["freshness_ttl_seconds"]:
         return _safe_held("evidence-stale", scenario["scenario_id"])
@@ -340,13 +349,17 @@ def record_decision(journal: OwnedJournal, decision: dict[str, Any]) -> tuple[di
     """Append one valid decision or return the exact prior event for a replay."""
     journal = _require_owned_journal(journal)
     existing = read_journal(journal)
-    replay_key = (decision["scenario_id"], decision["evidence_sha256"], decision["decision"])
+    evidence_digest = decision["evidence_sha256"]
+    replay_key = (evidence_digest, decision["decision"], decision["reason"])
     for event in existing:
-        event_key = (event["scenario_id"], event["evidence_sha256"], event["decision"])
-        if event_key == replay_key:
-            return event, True
-        if event["scenario_id"] == decision["scenario_id"] and event["evidence_sha256"] != decision["evidence_sha256"]:
+        if event["scenario_id"] != decision["scenario_id"]:
+            continue
+        prior_digest = event["evidence_sha256"]
+        # A hold records no evidence binding and cannot reserve the scenario's digest.
+        if prior_digest is not None and evidence_digest is not None and prior_digest != evidence_digest:
             raise ValidationError("journal-scenario-conflict")
+        if (prior_digest, event["decision"], event["reason"]) == replay_key:
+            return event, True
     predecessor = existing[-1]["event_sha256"] if existing else None
     event = _event_payload(decision, predecessor)
     event["event_sha256"] = sha256_json(event)

@@ -18,10 +18,10 @@ const TRACE_COPY = Object.freeze({
     risk: Object.freeze({ title: "Risk-tagged handoff", explanation: "A financial risk tag escalates the decision to a human; no action is authorized." })
   }),
   uk: Object.freeze({
-    clean: Object.freeze({ title: "Валідний доказ", explanation: "Повний тестовий запис дає чернетку. Наступну дію все одно вирішує людина." }),
-    missing: Object.freeze({ title: "Відсутній доказ", explanation: "Потрібного підтвердження немає. Передачу зупинено, а причину видно в результаті." }),
+    clean: Object.freeze({ title: "Валідний доказ", explanation: "Обидва записи чинні. Можна підготувати чернетку, а подальшу дію вирішує людина." }),
+    missing: Object.freeze({ title: "Відсутній доказ", explanation: "У справі є стан рахунку, але бракує запису про ліміт. Чернетку призупинено." }),
     stale: Object.freeze({ title: "Застарілий доказ", explanation: "Дані старші за допустимий строк. Потрібна нова перевірка." }),
-    conflict: Object.freeze({ title: "Суперечливий доказ", explanation: "Джерела не збігаються. Результат не передається далі, доки суперечність не розв'язана." }),
+    conflict: Object.freeze({ title: "Суперечливий доказ", explanation: "Два чинні джерела вказують різні ліміти — 250 і 500. Ліміт потребує уточнення." }),
     risk: Object.freeze({ title: "Передача з позначкою ризику", explanation: "Ризикована дія переходить на розгляд людині. Тест не дає дозволу її виконати." })
   })
 });
@@ -53,6 +53,7 @@ function renderTrace(trace) {
 
 renderTrace(traceById.get("clean"));
 traceControls.forEach((control) => {
+  control.disabled = false;
   control.addEventListener("click", () => {
     const trace = traceById.get(control.dataset.traceScenario);
     if (trace) renderTrace(trace);

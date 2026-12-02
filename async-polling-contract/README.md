@@ -9,19 +9,21 @@ python3 -m unittest -v
 python3 demo.py
 ```
 
-The first command exercises the contract.  The second writes a local
-`demo-status.json` receipt and prints it.  Delete that generated receipt when
-it is no longer useful; it is not source evidence.
+The first command exercises the contract. The second prints the receipt as JSON
+and cleans up the temporary directory used for its status store.
 
 ## Contract proved
 
 1. A fingerprint is idempotent: repeat submission returns the original fake
    prompt id.
 2. Status is persisted by fingerprint after every terminal outcome.
-3. Polls have a hard attempt ceiling and planned exponential backoff.  The demo
-   records delays; it never sleeps.
+3. Polls have a hard attempt ceiling, an injected-clock deadline, and planned
+   exponential backoff. Limits are positive integers. The demo records delays
+   and uses a fixed clock for deterministic replay.
 4. It fails closed for an unknown prompt id, an upstream crash, an explicit
    upstream failure, and a deadline timeout.
+5. A `complete` reply requires a nonempty list of output identifiers. An
+   invalid poll reply persists as `crashed` with `invalid_response` in history.
 
 ## Deliberate limits
 

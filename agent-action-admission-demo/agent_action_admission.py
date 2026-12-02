@@ -91,11 +91,11 @@ def _parse_utc(value: object, reason: str) -> datetime:
         raise AdmissionError(reason)
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError as exc:
+        if parsed.tzinfo is not None:
+            return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
         raise AdmissionError(reason) from exc
-    if parsed.tzinfo is None:
-        raise AdmissionError(reason)
-    return parsed.astimezone(timezone.utc)
+    raise AdmissionError(reason)
 
 
 def _validate_request(raw: bytes) -> dict[str, Any]:
@@ -332,16 +332,15 @@ def _validate_review(raw_review: bytes, commitment: Commitment, *, now: datetime
         raise AdmissionError("review-binding-invalid")
     observed_at = _parse_utc(review["observed_at"], "review-time-invalid")
     expires_at = _parse_utc(review["expires_at"], "review-time-invalid")
-    current = now.astimezone(timezone.utc)
     if (
-        observed_at > current
-        or current > expires_at
+        observed_at > now
+        or now > expires_at
         or expires_at <= observed_at
         or (expires_at - observed_at).total_seconds() > MAX_REVIEW_TTL_SECONDS
     ):
         raise AdmissionError("review-expired")
     claims = _exact_dict(review["claims"], {"human_authenticated", "provider_observed", "external_effect_authorized"}, "review-claims-invalid")
-    if claims != {"human_authenticated": False, "provider_observed": False, "external_effect_authorized": False}:
+    if any(claim is not False for claim in claims.values()):
         raise AdmissionError("review-authority-invalid")
     return review
 
@@ -357,7 +356,17 @@ def simulate_for_review(
     if type(owner) is not CommitmentOwner:
         raise AdmissionError("commitment-owner-invalid")
     current = owner.require_current(commitment)
-    reference = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    reference = datetime.now(timezone.utc) if now is None else now
+    try:
+        reference = (
+            reference.astimezone(timezone.utc)
+            if isinstance(reference, datetime) and reference.utcoffset() is not None
+            else None
+        )
+    except (ValueError, OverflowError) as exc:
+        raise AdmissionError("reference-time-invalid") from exc
+    if reference is None:
+        raise AdmissionError("reference-time-invalid")
     review = _validate_review(raw_review, current, now=reference)
     if current.simulator_contract_sha256 != SIMULATOR_CONTRACT_SHA256:
         raise AdmissionError("simulator-contract-drift")

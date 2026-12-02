@@ -1,42 +1,48 @@
-# Evidence-gated Agent Workflows
+<img align="right" src="docs/assets/resonance-null.jpg" alt="Resonance Null Ø" width="72" height="72">
 
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/DiadkoShmek/DiadkoShmek/main/assets/identity/workflows-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/DiadkoShmek/DiadkoShmek/main/assets/identity/workflows-light-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DiadkoShmek/DiadkoShmek/main/assets/identity/workflows-dark.svg">
-  <img src="https://raw.githubusercontent.com/DiadkoShmek/DiadkoShmek/main/assets/identity/workflows-light.svg" alt="Evidence-gated Agent Workflows — executable references" width="1280">
-</picture>
+# Evidence-gated Workflows
 
-Small, runnable examples of automation that **stops when evidence is missing or conflicting**, explains why, and leaves the next decision with a person.
+[Українською](README.uk.md) · [Test runs](https://github.com/resonance-null/evidence-gated-workflows/actions/workflows/proof.yml)
 
-**[Try the interactive demo](https://resonance-null.github.io/evidence-gated-workflows/en.html)** · [Українською](https://resonance-null.github.io/evidence-gated-workflows/) · [See the proof pack](egoh-demo/public-pack/TEST_RESULTS.md)
+An agent has the account status, but the record that sets the policy limit is missing. Can it prepare a draft? This repository answers that question in code. Seven small Python examples cover evidence checks, retries and the handoff to a reviewer. They use synthetic inputs and local effects.
 
-## Run the checks locally
+## Reproduce one decision
 
-```bash
-python3 run_proof.py
+From the repository root, run the missing-record example at its recorded time.
+
+```sh
+python3 evidence-gate/src/evidence_gate.py --input evidence-gate/fixtures/missing.json --as-of 2026-07-30T12:00:00Z
 ```
 
-Use **Python 3.12 and Node 24.14.0**, matching CI. The Python implementations use the Python standard library and
-no installed packages. Node tests the browser-local explorer with its
-built-in `vm`, not npm or installed JavaScript packages.
+| Input at that time | Decision | Reason returned by the program |
+| --- | --- | --- |
+| [Both required records](evidence-gate/fixtures/clean.json) | `draft` | `EVIDENCE_COMPLETE` |
+| [Policy limit missing](evidence-gate/fixtures/missing.json) | `hold` | `EVIDENCE_NOT_ADMISSIBLE` |
+| [Both records, financial risk flag](evidence-gate/fixtures/risk.json) | `escalate` | `HUMAN_AUTHORITY_REQUIRED` |
 
-## Examples
+All three return `external_action_authorized: false`. A draft can be inspected. A reviewer still owns the decision to act.
 
-- **[Evidence gate](evidence-gate/README.md)** · Missing, stale or conflicting evidence produces an explicit hold; high-risk work escalates.
-- **[Async polling contract](async-polling-contract/README.md)** · Submit, retain an ID, poll with bounded backoff, and handle completion or failure.
-- **[Operating-core composition](operating-core-demo/README.md)** · One synthetic chain from evidence check to a local review handoff.
-- **[Immutable artifact handoff](immutable-artifact-handoff-demo/README.md)** · Bytes and a receipt remain bound across partial publication, digest conflict and namespace replacement.
-- **[Agent action admission](agent-action-admission-demo/README.md)** · A typed request must match the declared tool and simulator before local review.
-- **[Bounded local-context review](bounded-rag-review/README.md)** · Exact local source identities and deterministic lexical matching produce `local-context-review-ready` metadata.
-- **[Operator handoff](egoh-demo/README.md)** · A narrow evidence packet reaches `review-required`; stale, malformed or conflicting input is refused.
+## Run the checks
 
-All examples use **synthetic inputs and local effects**. No real provider calls, authenticated approvals or production deployments are demonstrated. Passing the tests establishes these fixtures, not safety for another system.
+Use a Git checkout on Linux with **Python 3.12 and Node 24.14.0**, as in CI. Both runtimes use their standard libraries. No package install, API key or model download is needed.
 
-## Inspect the evidence
+```sh
+python3 run_proof.py                            # readable output
+python3 run_proof.py --json > proof-report.json  # same suite, one local JSON file
+```
 
-[Architecture](https://resonance-null.github.io/evidence-gated-workflows/architecture.html) · [Case study](https://resonance-null.github.io/evidence-gated-workflows/case-study.html)
+Both commands exit nonzero on failure. The JSON report lists the steps that ran and the first failure if a check stops. A passing report includes `manifest_tree_sha256`, the file-set hash from the verified [publication manifest](egoh-demo/public-pack/PUBLICATION_MANIFEST.json). The [example handoff](egoh-demo/public-pack/example-valid-review.handoff.json) shows the record a reviewer receives.
 
-The proof pack contains fixture identities, checked outcomes and limits. The source and CI use the same proof command.
+## Find the relevant example
 
-Released under the [MIT License](LICENSE).
+| If you need to… | Start here |
+| --- | --- |
+| Decide whether the available records support a draft | [Evidence gate](evidence-gate/README.md) |
+| Track an operation across retries and timeouts | [Async polling](async-polling-contract/README.md) |
+| Follow one case from intake through local processing to review | [Composed workflow](operating-core-demo/README.md) |
+| Record a review decision and replay the same observation | [Operator handoff](egoh-demo/README.md) |
+| Check that a receipt belongs to the exact bytes being read | [Immutable artifact handoff](immutable-artifact-handoff-demo/README.md) |
+| Check a proposed tool action against a local simulator | [Agent action admission](agent-action-admission-demo/README.md) |
+| Trace lexical matches to source hashes (`local-context-review-ready`) | [Bounded local-context review](bounded-rag-review/README.md) |
+
+The examples run locally with test data. They do not authenticate a human, call a provider or establish production safety. [Scope and limits](egoh-demo/public-pack/LIMITS.md) · [Optional browser demo](https://resonance-null.github.io/evidence-gated-workflows/en.html#failure-traces) · [MIT license](LICENSE).

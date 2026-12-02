@@ -32,9 +32,9 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _tracked_paths(root: Path) -> set[Path]:
+def _git_paths(root: Path, *args: str) -> set[Path]:
     completed = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "-z"], check=True, capture_output=True
+        ["git", "-C", str(root), "ls-files", "-z", *args], check=True, capture_output=True
     )
     return {root / item for item in completed.stdout.decode("utf-8").split("\0") if item}
 
@@ -53,23 +53,27 @@ def is_excluded(root: Path, path: Path) -> bool:
 
 
 def content_paths(root: Path = ROOT) -> list[Path]:
-    """Return every candidate file, including local composed-demo additions.
+    """Return tracked files and eligible local additions to the public surfaces.
 
-    The explicit directories make local regeneration bind new demo files before
-    they are committed; a clean checkout also reaches them through git.
+    Git's ignore rules keep local scratch out of the manifest. The explicit
+    paths let regeneration bind new public files before they are staged.
     """
-    paths = _tracked_paths(root)
+    paths = _git_paths(root, "--cached")
     paths.add(root / Path(__file__).name)
-    for directory in (
-        root / "docs",
-        root / "egoh-demo",
-        root / "operating-core-demo",
-        root / "immutable-artifact-handoff-demo",
-        root / "agent-action-admission-demo",
-        root / "bounded-rag-review",
-    ):
-        if directory.is_dir():
-            paths.update(path for path in directory.rglob("*") if path.is_file())
+    additions = _git_paths(
+        root,
+        "--others",
+        "--exclude-standard",
+        "--",
+        "docs",
+        "egoh-demo",
+        "operating-core-demo",
+        "immutable-artifact-handoff-demo",
+        "agent-action-admission-demo",
+        "bounded-rag-review",
+        "test_runner_report.py",
+    )
+    paths.update(path for path in additions if path.is_file())
     return sorted(
         path for path in paths if not is_excluded(root, path)
     )
