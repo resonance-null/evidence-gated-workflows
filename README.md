@@ -45,4 +45,4 @@ Both commands exit nonzero on failure. The JSON report lists the steps that ran 
 | Check a proposed tool action against a local simulator | [Agent action admission](agent-action-admission-demo/README.md) |
 | Trace lexical matches to source hashes (`local-context-review-ready`) | [Bounded local-context review](bounded-rag-review/README.md) |
 
-The examples run locally with test data. They do not authenticate a human, call a provider or establish production safety. [Scope and limits](egoh-demo/public-pack/LIMITS.md) · [Optional browser demo](https://resonance-null.github.io/evidence-gated-workflows/en.html#failure-traces) · [MIT license](LICENSE).
+The examples run locally with test data. They do not authenticate a human, call a provider or establish production safety. [Scope and limits](egoh-demo/public-pack/LIMITS.md) · [Optional browser demo](https://resonance-null.github.io/evidence-gated-workflows/#failure-traces) · [MIT license](LICENSE).

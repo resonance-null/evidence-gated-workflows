@@ -45,4 +45,4 @@ python3 run_proof.py --json > proof-report.json  # ті самі перевір�
 | Зіставити запит на дію з локальним симулятором | [Перевірка дії агента](agent-action-admission-demo/README.md) |
 | Простежити збіги слів до контрольних сум джерел | [Перевірка локального контексту](bounded-rag-review/README.md) |
 
-Усі приклади працюють локально на штучних даних. Підключення до провайдера, перевірка особи й надійність у виробничій системі потребують окремих випробувань. [Межі прикладів](egoh-demo/public-pack/LIMITS.md) · [Демо у браузері](https://resonance-null.github.io/evidence-gated-workflows/#failure-traces) · [Ліцензія MIT](LICENSE).
+Усі приклади працюють локально на штучних даних. Підключення до провайдера, перевірка особи й надійність у виробничій системі потребують окремих випробувань. [Межі прикладів](egoh-demo/public-pack/LIMITS.md) · [Демо у браузері](https://resonance-null.github.io/evidence-gated-workflows/uk.html#failure-traces) · [Ліцензія MIT](LICENSE).

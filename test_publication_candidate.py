@@ -21,8 +21,8 @@ from generate_publication_manifest import (
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-LANDING = ROOT / "docs" / "index.html"
-LANDING_EN = ROOT / "docs" / "en.html"
+LANDING = ROOT / "docs" / "uk.html"
+LANDING_EN = ROOT / "docs" / "index.html"
 CASE_STUDY = ROOT / "docs" / "case-study.html"
 ARCHITECTURE = ROOT / "docs" / "architecture.html"
 AI_SYSTEMS_SPRINT = ROOT / "docs" / "ai-systems-sprint.html"
@@ -514,8 +514,9 @@ class PublicationCandidateTest(unittest.TestCase):
         style = LANDING_STYLE.read_text(encoding="utf-8")
         self.assertIn('<html lang="uk">', landing)
         self.assertIn('<html lang="en">', english)
-        self.assertIn('href="en.html"', landing)
-        self.assertIn('href="index.html"', english)
+        self.assertEqual((LANDING_EN.parent / "en.html").read_bytes(), LANDING_EN.read_bytes())
+        self.assertIn('href="./" lang="en"', landing)
+        self.assertIn('href="uk.html" lang="uk"', english)
         for page in (landing, english):
             scripts = re.findall(r'<script\s+src="([^"]+)"\s+defer></script>', page)
             self.assertEqual(scripts, ["proof-experience.js", "operating-core-experience.js"])
@@ -528,7 +529,7 @@ class PublicationCandidateTest(unittest.TestCase):
                 {
                     "https://github.com/resonance-null/evidence-gated-workflows",
                     "https://resonance-null.github.io/evidence-gated-workflows/",
-                    "https://resonance-null.github.io/evidence-gated-workflows/en.html",
+                    "https://resonance-null.github.io/evidence-gated-workflows/uk.html",
                     "https://schema.org",
                 },
             )
@@ -564,7 +565,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "schema_name": "AI-процеси, які можна перевірити",
                     "site_name": "Нотатки про AI-процеси",
                     "description": "Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.",
-                    "canonical": base,
+                    "canonical": base + "uk.html",
                 },
             ),
             (
@@ -575,7 +576,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "schema_name": "AI workflows people can inspect",
                     "site_name": "AI workflow notes",
                     "description": "Small, runnable examples of AI workflows that stop on incomplete evidence and leave consequential decisions with people.",
-                    "canonical": base + "en.html",
+                    "canonical": base,
                 },
             ),
         )
@@ -588,7 +589,7 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertIn(f'<link rel="canonical" href="{expected["canonical"]}">', head_markup)
             self.assertEqual(
                 re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', head_markup),
-                [("uk", base), ("en", base + "en.html"), ("x-default", base + "en.html")],
+                [("uk", base + "uk.html"), ("en", base), ("x-default", base)],
             )
             for property_name, content in (
                 ("og:type", "website"),
@@ -622,7 +623,7 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel|og:image|twitter:image)")
             self.assertEqual(
                 set(re.findall(r"https://[^\"<\s]+", page)),
-                {base, base + "en.html", "https://schema.org", repository_url},
+                {base, base + "uk.html", "https://schema.org", repository_url},
             )
 
     def test_site_progression_stays_evidence_first_without_a_price(self) -> None:

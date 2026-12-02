@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/jpeg" href="assets/resonance-null.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.">
+  <title>AI-процеси, які можна перевірити</title>
+  <link rel="canonical" href="https://resonance-null.github.io/evidence-gated-workflows/uk.html">
+  <link rel="alternate" hreflang="uk" href="https://resonance-null.github.io/evidence-gated-workflows/uk.html">
+  <link rel="alternate" hreflang="en" href="https://resonance-null.github.io/evidence-gated-workflows/">
+  <link rel="alternate" hreflang="x-default" href="https://resonance-null.github.io/evidence-gated-workflows/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Нотатки про AI-процеси">
+  <meta property="og:title" content="AI-процеси, які можна перевірити">
+  <meta property="og:description" content="Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.">
+  <meta property="og:url" content="https://resonance-null.github.io/evidence-gated-workflows/uk.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AI-процеси, які можна перевірити">
+  <meta name="twitter:description" content="Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AI-процеси, які можна перевірити","description":"Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.","url":"https://resonance-null.github.io/evidence-gated-workflows/uk.html","inLanguage":"uk"}</script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="proof-experience.js" defer></script>
+  <script src="operating-core-experience.js" defer></script>
+</head>
+<body>
+  <header class="nav shell">
+    <a class="mark" href="#top" aria-label="На початок"><img src="assets/resonance-null.jpg" alt="" width="34" height="34">Resonance Null Ø</a>
+    <nav aria-label="Основна навігація">
+      <a href="#failure-traces">Приклади</a>
+      <a href="architecture.html">Як це працює</a>
+      <a href="https://github.com/resonance-null/evidence-gated-workflows">Код і тести</a>
+      <a class="language-link" href="./" lang="en">English</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="project-title">
+      <h1 id="project-title">Перевірка доказів</h1>
+      <p class="lede">У прикладі потрібні стан рахунку й ліміт. Оберіть сценарій, щоб побачити, коли агент може підготувати чернетку і коли рішення переходить до людини.</p>
+    </section>
+
+    <section id="failure-traces" class="section shell trace-section" aria-labelledby="trace-title" data-signature-moment="evidence-switch">
+      <div class="trace-heading"><h2 id="trace-title">Змініть дані — побачте рішення.</h2></div>
+      <div class="trace-layout">
+        <noscript><p>Без JavaScript показано результат для повних даних. Решту прикладів можна відтворити командою з README.</p></noscript>
+        <div class="trace-controls" role="group" aria-label="Тестові сценарії">
+          <button class="trace-control is-selected" type="button" disabled data-trace-scenario="clean" aria-pressed="true">Валідний доказ</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="missing" aria-pressed="false">Відсутній доказ</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="stale" aria-pressed="false">Застарілий доказ</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="conflict" aria-pressed="false">Суперечливий доказ</button>
+          <button class="trace-control" type="button" disabled data-trace-scenario="risk" aria-pressed="false">Передача з позначкою ризику</button>
+        </div>
+        <article class="trace-card" aria-live="polite" aria-atomic="true"><p class="trace-kicker">Зафіксований синтетичний результат</p><h3 data-trace-title>Валідний доказ</h3><dl class="trace-details"><div><dt>Рішення перевірки</dt><dd data-trace-outcome>draft</dd></div><div><dt>Код причини</dt><dd data-trace-reason>EVIDENCE_COMPLETE</dd></div><div><dt>Рішення у тестових даних</dt><dd data-trace-decision>draft</dd></div><div><dt>Зовнішня дія дозволена</dt><dd data-trace-authorized>false</dd></div></dl><p class="trace-explanation" data-trace-explanation>Обидва записи чинні. Можна підготувати чернетку, а подальшу дію вирішує людина.</p></article>
+      </div>
+      <p class="trace-boundary">Це підготовлені тестові дані, не перевірка вашої системи. Приклад працює лише в цій вкладці.</p>
+      <details class="trace-method"><summary>Метод і технічні межі прикладу</summary><p class="trace-boundary">Браузер показує очікувані результати п’яти тестових прикладів <code>evidence-gate</code>. Перемикання працює у вкладці без мережевих запитів, збереження даних і телеметрії. Порівняти результат із Python можна командою в README. Передачу на розгляд перевіряє окремий модуль EGOH.</p></details>
+    </section>
+
+    <section class="signal">
+      <div class="shell signal-grid">
+        <div><strong>7</strong><span>локальних прикладів</span></div>
+        <div><strong>1</strong><span>команда для перевірки</span></div>
+        <div><strong>0</strong><span>зовнішніх дій у прикладах</span></div>
+        <div><strong>1</strong><span>людське рішення на межі</span></div>
+      </div>
+    </section>
+
+    <section class="section shell decision-section" aria-labelledby="decision-title">
+      <div class="decision-heading">
+        <p class="eyebrow">Три корисні питання</p>
+        <h2 id="decision-title">Що станеться після відповіді AI?</h2>
+        <p>Відповідь може виглядати переконливою, навіть коли потрібного документа немає або він застарів. Якщо за нею автоматично йде повідомлення чи зміна в системі, помилка вже має наслідок.</p>
+      </div>
+      <div class="decision-grid">
+        <article><span>01</span><h3>Куди вона піде?</h3><p>У лист, таблицю, іншу програму чи на розгляд людині? Саме наступний крок визначає ризик.</p></article>
+        <article><span>02</span><h3>Коли зупинитися?</h3><p>У відкритих прикладах брак даних, застарілий запис або суперечність зупиняють передачу результату.</p></article>
+        <article><span>03</span><h3>Хто вирішить далі?</h3><p>Тест показує причину зупинки. Важливу дію після цього має розглядати людина.</p></article>
+      </div>
+    </section>
+
+    <section id="deliverables" class="section shell">
+      <p class="eyebrow">Що є в коді</p><h2>Одну передачу можна розкласти на три частини.</h2>
+      <div class="cards">
+        <article><span>01</span><h3>Джерело і наступний крок</h3><p>Що саме отримує програма, куди передає результат і хто відповідає за рішення.</p></article>
+        <article><span>02</span><h3>Чітка зупинка</h3><p>Коли даних бракує, вони застаріли або суперечать одне одному, процес не вдає успіх.</p></article>
+        <article><span>03</span><h3>Тести та межі</h3><p>Правильні й помилкові приклади, причина кожного рішення та чесний опис того, чого тести не доводять.</p></article>
+      </div>
+    </section>
+
+    <section class="section shell progression" aria-labelledby="progression-title">
+      <div class="progression-heading"><p class="eyebrow">Починаємо з конкретного</p><h2 id="progression-title">Спершу одна зрозуміла передача.</h2><p>Малий приклад показує, де система помиляється і що можна перевірити. Лише після цього є сенс говорити про більшу архітектуру.</p></div>
+      <ol class="progression-steps">
+        <li><span>01 · перше питання</span><h3>Одна передача</h3><p>Чи проходить правильний приклад і чи зупиняються помилкові з названою причиною?</p></li>
+        <li><span>02 · якщо доказ цього потребує</span><h3>Сусідні кроки</h3><p>Після першої перевірки стане видно, чи є сенс посилювати інші переходи.</p></li>
+        <li><span>03 · якщо потрібне продовження</span><h3>Наступні кроки</h3><p>Після першої перевірки можна описати, що ще лишається незрозумілим. Сам опис не дає дозволу змінювати робочу систему.</p></li>
+      </ol>
+    </section>
+
+    <details class="advanced-disclosure shell" data-reading-level="technical-map">
+      <summary><span>Технічний рівень</span><strong>Карта переходів від даних до людського рішення</strong></summary>
+    <section id="operating-core" class="section core-section" aria-labelledby="core-title">
+      <div class="core-heading"><p class="eyebrow">Operating Core Map</p><h2 id="core-title">Подивіться, де рішення переходить до людини.</h2><p>Ця інтерактивна карта веде один приклад від входу до перевірки даних, обмеженої роботи й людського розгляду. Вона допомагає побачити ідею, але не є системою клієнта.</p></div>
+      <div class="core-layout">
+        <div class="core-controls" role="group" aria-label="Етапи обробки"><button class="core-control is-selected" type="button" disabled data-core-stage="system-boundary" aria-pressed="true">01 · Межа системи</button><button class="core-control" type="button" disabled data-core-stage="evidence-decision" aria-pressed="false">02 · Перевірка доказів</button><button class="core-control" type="button" disabled data-core-stage="bounded-lifecycle" aria-pressed="false">03 · Обробка з лімітом повторів</button><button class="core-control" type="button" disabled data-core-stage="human-authority" aria-pressed="false">04 · Рішення людини</button><button class="core-control" type="button" disabled data-core-stage="receipt-handoff" aria-pressed="false">05 · Передача результату</button></div>
+        <article class="core-card" aria-live="polite" aria-atomic="true"><p class="trace-kicker">Карта етапів</p><h3 data-core-title>Межа системи</h3><dl class="core-details"><div><dt>Етап</dt><dd data-core-stage-id>system-boundary</dd></div><div><dt>Що перевірено</dt><dd data-core-reference>Звідки надходять дані та куди їх передають</dd></div><div><dt>Для відтворення</dt><dd data-core-input>Джерело, отримувач, відповідальний і схема даних</dd></div><div><dt>Межа прикладу</dt><dd data-core-limit>Приклад працює з локальними даними.</dd></div><div><dt>Повноваження</dt><dd data-core-authority>none</dd></div><div><dt>External action authorized</dt><dd data-core-external>false</dd></div><div><dt>Виробниче середовище</dt><dd data-core-production>false</dd></div><div><dt>Є відповідь провайдера</dt><dd data-core-provider>false</dd></div></dl></article>
+      </div>
+      <p class="core-boundary">Карта відтворює п’ять етапів на тестових даних у цій вкладці. Виконання коду можна окремо перевірити в репозиторії.</p>
+    </section>
+    </details>
+
+    <section id="proof" class="section proof-section">
+      <div class="shell proof-grid">
+        <div><p class="eyebrow">Відкриті приклади</p><h2>Запустіть тести й подивіться самі.</h2><p>У репозиторії є приклади перевірки даних, обмеженого очікування та передачі результату людині. Одна команда запускає тести; їх успіх не є гарантією безпеки іншої системи.</p><pre><code>python3 run_proof.py</code></pre></div>
+        <aside><p class="aside-label">Що перевіряють приклади</p><ul><li>Брак даних не перетворюється на успіх.</li><li>Очікування й повторні спроби мають чіткі межі.</li><li>Дублікати та невизначені результати зупиняються для розбору.</li><li>Приклад не підміняє людське рішення.</li></ul><p class="aside-label">Чого це не доводить</p><p>Впровадження в реальній системі, клієнтських результатів, сертифікації безпеки чи доступу до ваших даних.</p></aside>
+      </div>
+    </section>
+
+  </main>
+  <footer class="shell"><span>AI-процеси, які можна перевірити</span><span><a href="case-study.html">Технічний приклад</a> · <a href="architecture.html">Архітектура</a> · <a href="ai-systems-sprint.html">Де зупиняти AI</a></span></footer>
+</body>
+</html>

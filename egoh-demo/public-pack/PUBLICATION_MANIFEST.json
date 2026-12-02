@@ -29,11 +29,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "283fb79abd28906887520481ccb21b93bc9dbf7ce3061945f7187aca4a3a7c1e"
+      "sha256": "51be0f93b348d333649f7ecceb1e8b81fc82dc7bd1cde4b8a09c7f9e168ed443"
     },
     {
       "path": "README.uk.md",
-      "sha256": "4ff2c5ef892bcc24c622e3aa9df534b7bea417b0e8e8dfe5acc1dd5044a5a0b5"
+      "sha256": "07b620f7558ede5f8a5fc4db12d57dae61d39b0aba27b9dae85f91fc12df31b5"
     },
     {
       "path": "agent-action-admission-demo/README.md",
@@ -89,11 +89,11 @@
     },
     {
       "path": "docs/ai-systems-sprint.html",
-      "sha256": "15c9430fa899a05228177c07271e13c920c0fd82ec9a39c8885df6fca1b07574"
+      "sha256": "82f46e4f07a901fcfdcc50aa4fd4a6a5969eb592db327dee16be063495b84cbc"
     },
     {
       "path": "docs/architecture.html",
-      "sha256": "036453a33ee953c287e58e7aea8c7c80974b434ef8948667865dbd488b9070ae"
+      "sha256": "d3ce4a599ad11fdb2094d3c2a21b661b059d00fa04e6c3f1626d7ecf545db015"
     },
     {
       "path": "docs/assets/resonance-null.jpg",
@@ -101,15 +101,15 @@
     },
     {
       "path": "docs/case-study.html",
-      "sha256": "d48527e0577b028b858c87458fcd0e27502c202e30ade2c6ad1cec8ab9a4ad38"
+      "sha256": "55087b9ce309a545e52a05b1a650607cbdc4c4d23a258059995787d1bb47c9d3"
     },
     {
       "path": "docs/en.html",
-      "sha256": "4bb1f1260240d56b63edc48eda6e94900fd221afc2db81048903057c932f150a"
+      "sha256": "e4e45a4cb8be896829d1f8f4918a172c9435d6fb1814262949c4d70cdb17f9b8"
     },
     {
       "path": "docs/index.html",
-      "sha256": "541b69fc3546f5c330674c68d0df74b5fae23863e5075b5f5e66c927e797967a"
+      "sha256": "e4e45a4cb8be896829d1f8f4918a172c9435d6fb1814262949c4d70cdb17f9b8"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -129,11 +129,15 @@
     },
     {
       "path": "docs/sitemap.xml",
-      "sha256": "bd5608169052e760a84f995afb51f93a476c0475a7f5320b0c3b8c94301657a0"
+      "sha256": "7fbca473a25309c1616c4da6b5415f8706bb02a93b6d0f0308181205f41d52be"
     },
     {
       "path": "docs/styles.css",
       "sha256": "01b81d319d169752535c871d7227b1257dd1b353e378228e6c10636a953333bb"
+    },
+    {
+      "path": "docs/uk.html",
+      "sha256": "77a7c6a6dc84402783cd16c8d5fae51583c77df0c7c0dcda5a31305588456126"
     },
     {
       "path": "egoh-demo/README.md",
@@ -305,12 +309,12 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "4d82806c809f913850ae92ec4dc6a86cdf49264cdf0bb9877d1c63628df75a6b"
+      "sha256": "06a9be61c935f5c979c863c9d00f7ff7c797d7433632dc391bf8eab71e8b89f0"
     },
     {
       "path": "test_runner_report.py",
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "38ba5787ed43a6ffd2dffcf87e054636c6d55ab49fcc16b13a2140acea4dff36"
+  "tree_sha256": "c3bec45df984d1c66ffb7275ea8b74660479324c61ac3e84cb3fa2460959658b"
 }
