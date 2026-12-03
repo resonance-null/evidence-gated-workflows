@@ -517,7 +517,10 @@ class PublicationCandidateTest(unittest.TestCase):
         self.assertEqual((LANDING_EN.parent / "en.html").read_bytes(), LANDING_EN.read_bytes())
         self.assertIn('href="./" lang="en"', landing)
         self.assertIn('href="uk.html" lang="uk"', english)
-        for page in (landing, english):
+        for page, brand_home in (
+            (landing, "https://resonance-null.github.io/uk/"),
+            (english, "https://resonance-null.github.io/"),
+        ):
             scripts = re.findall(r'<script\s+src="([^"]+)"\s+defer></script>', page)
             self.assertEqual(scripts, ["proof-experience.js", "operating-core-experience.js"])
             self.assertEqual(page.lower().count("<script"), 3)
@@ -531,6 +534,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "https://resonance-null.github.io/evidence-gated-workflows/",
                     "https://resonance-null.github.io/evidence-gated-workflows/uk.html",
                     "https://schema.org",
+                    brand_home,
                 },
             )
             main = re.search(r"<main\b.*?</main>", page, re.DOTALL)
@@ -561,22 +565,24 @@ class PublicationCandidateTest(unittest.TestCase):
                 LANDING.read_text(encoding="utf-8"),
                 {
                     "language": "uk",
-                    "title": "AI-процеси, які можна перевірити",
-                    "schema_name": "AI-процеси, які можна перевірити",
-                    "site_name": "Нотатки про AI-процеси",
+                    "title": "Evidence-gated Workflows · Перевірка доказів | Resonance Null",
+                    "schema_name": "Evidence-gated Workflows · Перевірка доказів | Resonance Null",
+                    "site_name": "Resonance Null",
                     "description": "Відкриті приклади AI-процесів, які зупиняються на неповних даних і залишають важливе рішення людині.",
                     "canonical": base + "uk.html",
+                    "brand_home": "https://resonance-null.github.io/uk/",
                 },
             ),
             (
                 LANDING_EN.read_text(encoding="utf-8"),
                 {
                     "language": "en",
-                    "title": "AI workflows people can inspect",
-                    "schema_name": "AI workflows people can inspect",
-                    "site_name": "AI workflow notes",
+                    "title": "Evidence-gated Workflows | Resonance Null",
+                    "schema_name": "Evidence-gated Workflows | Resonance Null",
+                    "site_name": "Resonance Null",
                     "description": "Small, runnable examples of AI workflows that stop on incomplete evidence and leave consequential decisions with people.",
                     "canonical": base,
+                    "brand_home": "https://resonance-null.github.io/",
                 },
             ),
         )
@@ -620,10 +626,11 @@ class PublicationCandidateTest(unittest.TestCase):
                     "inLanguage": expected["language"],
                 },
             )
+            self.assertIn(f'<a href="{expected["brand_home"]}">Resonance Null Ø</a>', page)
             self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel|og:image|twitter:image)")
             self.assertEqual(
                 set(re.findall(r"https://[^\"<\s]+", page)),
-                {base, base + "uk.html", "https://schema.org", repository_url},
+                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"]},
             )
 
     def test_site_progression_stays_evidence_first_without_a_price(self) -> None:

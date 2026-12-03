@@ -29,11 +29,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "51be0f93b348d333649f7ecceb1e8b81fc82dc7bd1cde4b8a09c7f9e168ed443"
+      "sha256": "56d3e7b3fc8d5c13611e9780d5ae8e35ee83f5914ae52117bea69e2007682575"
     },
     {
       "path": "README.uk.md",
-      "sha256": "07b620f7558ede5f8a5fc4db12d57dae61d39b0aba27b9dae85f91fc12df31b5"
+      "sha256": "0ce75294bcf17592355e572e8d79be85c0ecbd5a1ebf63aa52a57c2441f89bd5"
     },
     {
       "path": "agent-action-admission-demo/README.md",
@@ -89,11 +89,11 @@
     },
     {
       "path": "docs/ai-systems-sprint.html",
-      "sha256": "82f46e4f07a901fcfdcc50aa4fd4a6a5969eb592db327dee16be063495b84cbc"
+      "sha256": "eba28cd8902e548fab4fbcaea448480a8fd9e05843f0b64f0b73ef4c6f7fdc7d"
     },
     {
       "path": "docs/architecture.html",
-      "sha256": "d3ce4a599ad11fdb2094d3c2a21b661b059d00fa04e6c3f1626d7ecf545db015"
+      "sha256": "d4964a0f04cdfcd9a38e92135ad01ba124a20e1fbdb6d3417e585cb1432e6775"
     },
     {
       "path": "docs/assets/resonance-null.jpg",
@@ -101,15 +101,15 @@
     },
     {
       "path": "docs/case-study.html",
-      "sha256": "55087b9ce309a545e52a05b1a650607cbdc4c4d23a258059995787d1bb47c9d3"
+      "sha256": "7048254cde8622e3f2a3f3a7443946784f7ab7ce3defc936d1ef7fd5838d29ea"
     },
     {
       "path": "docs/en.html",
-      "sha256": "e4e45a4cb8be896829d1f8f4918a172c9435d6fb1814262949c4d70cdb17f9b8"
+      "sha256": "bf40b7b653e89f7a5acd7651173b3965f6b653a0fac2182dbdafc677521182a2"
     },
     {
       "path": "docs/index.html",
-      "sha256": "e4e45a4cb8be896829d1f8f4918a172c9435d6fb1814262949c4d70cdb17f9b8"
+      "sha256": "bf40b7b653e89f7a5acd7651173b3965f6b653a0fac2182dbdafc677521182a2"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -137,7 +137,7 @@
     },
     {
       "path": "docs/uk.html",
-      "sha256": "77a7c6a6dc84402783cd16c8d5fae51583c77df0c7c0dcda5a31305588456126"
+      "sha256": "01cfc9359d9fd1b37cd8afe3fb075e3ac64f11859c84fc50060831e7e738a052"
     },
     {
       "path": "egoh-demo/README.md",
@@ -309,12 +309,12 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "06a9be61c935f5c979c863c9d00f7ff7c797d7433632dc391bf8eab71e8b89f0"
+      "sha256": "aec7de17cd40e45a56563a25b7892edd6ce14b886de040918f3a793872f4f767"
     },
     {
       "path": "test_runner_report.py",
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "c3bec45df984d1c66ffb7275ea8b74660479324c61ac3e84cb3fa2460959658b"
+  "tree_sha256": "17b7e3f390896efd2c8efd84cc745be5784effb32bdd4ac1e7331a20ac5480b1"
 }
