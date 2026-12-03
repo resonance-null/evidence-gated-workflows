@@ -2,7 +2,7 @@
 
 # Evidence-gated Workflows
 
-[English](README.md) · [Запуски тестів](https://github.com/resonance-null/evidence-gated-workflows/actions/workflows/proof.yml)
+[English](README.md) · [Resonance Null](https://resonance-null.github.io/uk/) · [Запуски тестів](https://github.com/resonance-null/evidence-gated-workflows/actions/workflows/proof.yml)
 
 Агент має запис про стан рахунку, але бракує документа, який визначає ліміт. Чи може він підготувати чернетку? У цьому репозиторії відповідь можна перевірити кодом. Сім прикладів на Python показують, як перевіряти докази, повторювати операції й передавати рішення людині.
 

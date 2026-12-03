@@ -2,7 +2,7 @@
 
 # Evidence-gated Workflows
 
-[Українською](README.uk.md) · [Test runs](https://github.com/resonance-null/evidence-gated-workflows/actions/workflows/proof.yml)
+[Українською](README.uk.md) · [Resonance Null](https://resonance-null.github.io/) · [Test runs](https://github.com/resonance-null/evidence-gated-workflows/actions/workflows/proof.yml)
 
 An agent has the account status, but the record that sets the policy limit is missing. Can it prepare a draft? This repository answers that question in code. Seven small Python examples cover evidence checks, retries and the handoff to a reviewer. They use synthetic inputs and local effects.
 
