@@ -89,11 +89,11 @@
     },
     {
       "path": "docs/ai-systems-sprint.html",
-      "sha256": "eba28cd8902e548fab4fbcaea448480a8fd9e05843f0b64f0b73ef4c6f7fdc7d"
+      "sha256": "4bee097389dcaa52d965d376b45e48055613f9203e33b0893d1bf2f410eab600"
     },
     {
       "path": "docs/architecture.html",
-      "sha256": "d4964a0f04cdfcd9a38e92135ad01ba124a20e1fbdb6d3417e585cb1432e6775"
+      "sha256": "d59c4c6353cb2b3c685888dae7b9fbdf94ad3066cd00764e1ba202d6dcf7e225"
     },
     {
       "path": "docs/assets/resonance-null.jpg",
@@ -101,15 +101,15 @@
     },
     {
       "path": "docs/case-study.html",
-      "sha256": "7048254cde8622e3f2a3f3a7443946784f7ab7ce3defc936d1ef7fd5838d29ea"
+      "sha256": "304e044da1df44841257402745399710ae070fec46455d108db9a3564e367688"
     },
     {
       "path": "docs/en.html",
-      "sha256": "85bd5df73eeed9cec4539309799c2baf7ae9db37ba38f9743660f4f2875d0bba"
+      "sha256": "e26d9606aef7d3ab87a59935f358ae920ec6b793a3fc69cf9e93707308eabc9b"
     },
     {
       "path": "docs/index.html",
-      "sha256": "85bd5df73eeed9cec4539309799c2baf7ae9db37ba38f9743660f4f2875d0bba"
+      "sha256": "e26d9606aef7d3ab87a59935f358ae920ec6b793a3fc69cf9e93707308eabc9b"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -137,7 +137,7 @@
     },
     {
       "path": "docs/uk.html",
-      "sha256": "1723b1ce0827c4790dd958215fabe78a864c750bbc7364ba0ed3f7d5b0f2b33f"
+      "sha256": "d480fcd6fbe0570eebb172ab5d23e4d9f6b5d9304c238fe2a20312d4122a12f6"
     },
     {
       "path": "egoh-demo/README.md",
@@ -309,12 +309,12 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "7946cb4b45c6c1826393092ff22e37332b27a5abe8ddc92c04d894be4587c3f7"
+      "sha256": "41e0349183e420013984585f717711663dfae51c0041df91b398935b424ee525"
     },
     {
       "path": "test_runner_report.py",
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "770b5e027c22dc7bd10f28f472e6d331adb0e3d6885c15296b9ff2c751122c9e"
+  "tree_sha256": "d1839399060d9fa8d8df4f18f1f0a500ffa763aaff70b7e570c619080cdc7e59"
 }
