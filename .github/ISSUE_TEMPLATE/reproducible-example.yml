@@ -1,0 +1,30 @@
+name: Reproducible example
+description: Report a workflow behavior that can be checked with a small public example.
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Revision and environment
+      description: Include the commit or release and the Python or browser version you used.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Name the example and include the smallest command, input or sequence that shows the behavior. Use public or synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: Include the decision or output you saw and a short relevant trace, if available.
+    validations:
+      required: true

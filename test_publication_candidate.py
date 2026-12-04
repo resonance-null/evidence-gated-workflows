@@ -28,7 +28,8 @@ ARCHITECTURE = ROOT / "docs" / "architecture.html"
 AI_SYSTEMS_SPRINT = ROOT / "docs" / "ai-systems-sprint.html"
 ROBOTS = ROOT / "docs" / "robots.txt"
 SITEMAP = ROOT / "docs" / "sitemap.xml"
-BRAND_SHARE_IMAGE = "https://resonance-null.github.io/assets/share.jpg"
+SHARE_IMAGES = {lang: f"https://resonance-null.github.io/assets/share-workflows-{lang}.jpg"
+                for lang in ("en", "uk")}
 LANDING_STYLE = ROOT / "docs" / "styles.css"
 PROOF_EXPERIENCE = ROOT / "docs" / "proof-experience.js"
 OPERATING_CORE_EXPERIENCE = ROOT / "docs" / "operating-core-experience.js"
@@ -535,7 +536,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "https://resonance-null.github.io/evidence-gated-workflows/",
                     "https://resonance-null.github.io/evidence-gated-workflows/uk.html",
                     "https://schema.org",
-                    BRAND_SHARE_IMAGE,
+                    SHARE_IMAGES["uk" if page == landing else "en"],
                     brand_home,
                     brand_home + "#contact",
                 },
@@ -590,6 +591,7 @@ class PublicationCandidateTest(unittest.TestCase):
             ),
         )
         for page, expected in expected_by_page:
+            share_image = SHARE_IMAGES[expected["language"]]
             head = re.search(r"<head>(.*?)</head>", page, re.DOTALL)
             self.assertIsNotNone(head)
             head_markup = head.group(1)  # type: ignore[union-attr]
@@ -606,12 +608,12 @@ class PublicationCandidateTest(unittest.TestCase):
                 ("og:title", expected["title"]),
                 ("og:description", expected["description"]),
                 ("og:url", expected["canonical"]),
-                ("og:image", BRAND_SHARE_IMAGE),
+                ("og:image", share_image),
             ):
                 self.assertIn(f'<meta property="{property_name}" content="{content}">', head_markup)
             for name, content in (
                 ("twitter:card", "summary_large_image"),
-                ("twitter:image", BRAND_SHARE_IMAGE),
+                ("twitter:image", share_image),
                 ("twitter:title", expected["title"]),
                 ("twitter:description", expected["description"]),
             ):
@@ -635,16 +637,16 @@ class PublicationCandidateTest(unittest.TestCase):
             self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel)")
             self.assertEqual(
                 set(re.findall(r"https://[^\"<\s]+", page)),
-                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"], expected["brand_home"] + "#contact", BRAND_SHARE_IMAGE},
+                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"], expected["brand_home"] + "#contact", share_image},
             )
 
     def test_public_articles_include_a_share_image_and_contact_route(self) -> None:
         for document in (CASE_STUDY, ARCHITECTURE, AI_SYSTEMS_SPRINT):
             with self.subTest(page=document.name):
                 page = document.read_text(encoding="utf-8")
-                self.assertIn(f'<meta property="og:image" content="{BRAND_SHARE_IMAGE}">', page)
+                self.assertIn(f'<meta property="og:image" content="{SHARE_IMAGES['en']}">', page)
                 self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
-                self.assertIn(f'<meta name="twitter:image" content="{BRAND_SHARE_IMAGE}">', page)
+                self.assertIn(f'<meta name="twitter:image" content="{SHARE_IMAGES['en']}">', page)
                 self.assertIn('href="https://resonance-null.github.io/#contact"', page)
 
     def test_site_progression_stays_evidence_first_without_a_price(self) -> None:
