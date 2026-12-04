@@ -12,6 +12,14 @@
   ],
   "files": [
     {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "1a1d62738fbd4bced215de4f89a404a62a32173055cd3c468c0ce059f2cd1b4e"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/reproducible-example.yml",
+      "sha256": "4e14272ee9d4365a3812c0d8cc23c84aa757a6f41ae03b884c5d41d04c7df253"
+    },
+    {
       "path": ".github/workflows/pages.yml",
       "sha256": "c1c676ef5fec5e3127eb617c555ce16db09b7808909275563bc8c13047fdd82f"
     },
@@ -89,11 +97,11 @@
     },
     {
       "path": "docs/ai-systems-sprint.html",
-      "sha256": "4bee097389dcaa52d965d376b45e48055613f9203e33b0893d1bf2f410eab600"
+      "sha256": "091ada79c52a07a652c912ca97505733b8607690c429e292b0c685319a0c2e34"
     },
     {
       "path": "docs/architecture.html",
-      "sha256": "d59c4c6353cb2b3c685888dae7b9fbdf94ad3066cd00764e1ba202d6dcf7e225"
+      "sha256": "2fa8e4b5198b32fb98d2800d355ee5eb61a75190d68eeef235c64a1d6f47dd00"
     },
     {
       "path": "docs/assets/resonance-null.jpg",
@@ -101,15 +109,15 @@
     },
     {
       "path": "docs/case-study.html",
-      "sha256": "304e044da1df44841257402745399710ae070fec46455d108db9a3564e367688"
+      "sha256": "02bbc55afe22ad41cef944b3ccc5c4356fb9fc4885792745bf629bfa7d94edb6"
     },
     {
       "path": "docs/en.html",
-      "sha256": "e26d9606aef7d3ab87a59935f358ae920ec6b793a3fc69cf9e93707308eabc9b"
+      "sha256": "cec65d4167e00af85122dbd866f537c5fd952839d80b054bb783ab50a3194267"
     },
     {
       "path": "docs/index.html",
-      "sha256": "e26d9606aef7d3ab87a59935f358ae920ec6b793a3fc69cf9e93707308eabc9b"
+      "sha256": "cec65d4167e00af85122dbd866f537c5fd952839d80b054bb783ab50a3194267"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -137,7 +145,7 @@
     },
     {
       "path": "docs/uk.html",
-      "sha256": "d480fcd6fbe0570eebb172ab5d23e4d9f6b5d9304c238fe2a20312d4122a12f6"
+      "sha256": "62b2e25ad72dc36acbfd31f858a5b8defeb39682475d8e19262c77c22f4da4e5"
     },
     {
       "path": "egoh-demo/README.md",
@@ -309,12 +317,12 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "41e0349183e420013984585f717711663dfae51c0041df91b398935b424ee525"
+      "sha256": "19a137e1295fe4a8597b2cf089e55faa59da233214fe8ea09942896b4507878f"
     },
     {
       "path": "test_runner_report.py",
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "d1839399060d9fa8d8df4f18f1f0a500ffa763aaff70b7e570c619080cdc7e59"
+  "tree_sha256": "64db1fcd4ccd32676dcc7e9b2d24888b0891c494c23d6d81f2fe67986de74a18"
 }
