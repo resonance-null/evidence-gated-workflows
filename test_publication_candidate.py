@@ -28,6 +28,7 @@ ARCHITECTURE = ROOT / "docs" / "architecture.html"
 AI_SYSTEMS_SPRINT = ROOT / "docs" / "ai-systems-sprint.html"
 ROBOTS = ROOT / "docs" / "robots.txt"
 SITEMAP = ROOT / "docs" / "sitemap.xml"
+BRAND_SHARE_IMAGE = "https://resonance-null.github.io/assets/share.jpg"
 LANDING_STYLE = ROOT / "docs" / "styles.css"
 PROOF_EXPERIENCE = ROOT / "docs" / "proof-experience.js"
 OPERATING_CORE_EXPERIENCE = ROOT / "docs" / "operating-core-experience.js"
@@ -534,6 +535,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "https://resonance-null.github.io/evidence-gated-workflows/",
                     "https://resonance-null.github.io/evidence-gated-workflows/uk.html",
                     "https://schema.org",
+                    BRAND_SHARE_IMAGE,
                     brand_home,
                 },
             )
@@ -603,6 +605,7 @@ class PublicationCandidateTest(unittest.TestCase):
                 ("og:title", expected["title"]),
                 ("og:description", expected["description"]),
                 ("og:url", expected["canonical"]),
+                ("og:image", BRAND_SHARE_IMAGE),
             ):
                 self.assertIn(f'<meta property="{property_name}" content="{content}">', head_markup)
             for name, content in (
@@ -627,10 +630,10 @@ class PublicationCandidateTest(unittest.TestCase):
                 },
             )
             self.assertIn(f'<a href="{expected["brand_home"]}">Resonance Null Ø</a>', page)
-            self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel|og:image|twitter:image)")
+            self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel|twitter:image)")
             self.assertEqual(
                 set(re.findall(r"https://[^\"<\s]+", page)),
-                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"]},
+                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"], BRAND_SHARE_IMAGE},
             )
 
     def test_site_progression_stays_evidence_first_without_a_price(self) -> None:

@@ -105,11 +105,11 @@
     },
     {
       "path": "docs/en.html",
-      "sha256": "bf40b7b653e89f7a5acd7651173b3965f6b653a0fac2182dbdafc677521182a2"
+      "sha256": "85bd5df73eeed9cec4539309799c2baf7ae9db37ba38f9743660f4f2875d0bba"
     },
     {
       "path": "docs/index.html",
-      "sha256": "bf40b7b653e89f7a5acd7651173b3965f6b653a0fac2182dbdafc677521182a2"
+      "sha256": "85bd5df73eeed9cec4539309799c2baf7ae9db37ba38f9743660f4f2875d0bba"
     },
     {
       "path": "docs/operating-core-experience.js",
@@ -137,7 +137,7 @@
     },
     {
       "path": "docs/uk.html",
-      "sha256": "01cfc9359d9fd1b37cd8afe3fb075e3ac64f11859c84fc50060831e7e738a052"
+      "sha256": "1723b1ce0827c4790dd958215fabe78a864c750bbc7364ba0ed3f7d5b0f2b33f"
     },
     {
       "path": "egoh-demo/README.md",
@@ -309,12 +309,12 @@
     },
     {
       "path": "test_publication_candidate.py",
-      "sha256": "aec7de17cd40e45a56563a25b7892edd6ce14b886de040918f3a793872f4f767"
+      "sha256": "7946cb4b45c6c1826393092ff22e37332b27a5abe8ddc92c04d894be4587c3f7"
     },
     {
       "path": "test_runner_report.py",
       "sha256": "3bb6d7925d6a382894411f0a76e5b62934306018cfbe47be2369ed9d63fb21b2"
     }
   ],
-  "tree_sha256": "17b7e3f390896efd2c8efd84cc745be5784effb32bdd4ac1e7331a20ac5480b1"
+  "tree_sha256": "770b5e027c22dc7bd10f28f472e6d331adb0e3d6885c15296b9ff2c751122c9e"
 }
