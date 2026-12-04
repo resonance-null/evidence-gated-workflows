@@ -537,6 +537,7 @@ class PublicationCandidateTest(unittest.TestCase):
                     "https://schema.org",
                     BRAND_SHARE_IMAGE,
                     brand_home,
+                    brand_home + "#contact",
                 },
             )
             main = re.search(r"<main\b.*?</main>", page, re.DOTALL)
@@ -609,7 +610,8 @@ class PublicationCandidateTest(unittest.TestCase):
             ):
                 self.assertIn(f'<meta property="{property_name}" content="{content}">', head_markup)
             for name, content in (
-                ("twitter:card", "summary"),
+                ("twitter:card", "summary_large_image"),
+                ("twitter:image", BRAND_SHARE_IMAGE),
                 ("twitter:title", expected["title"]),
                 ("twitter:description", expected["description"]),
             ):
@@ -630,11 +632,20 @@ class PublicationCandidateTest(unittest.TestCase):
                 },
             )
             self.assertIn(f'<a href="{expected["brand_home"]}">Resonance Null Ø</a>', page)
-            self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel|twitter:image)")
+            self.assertNotRegex(head_markup.lower(), r"(?:analytics|gtag|plausible|pixel)")
             self.assertEqual(
                 set(re.findall(r"https://[^\"<\s]+", page)),
-                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"], BRAND_SHARE_IMAGE},
+                {base, base + "uk.html", "https://schema.org", repository_url, expected["brand_home"], expected["brand_home"] + "#contact", BRAND_SHARE_IMAGE},
             )
+
+    def test_public_articles_include_a_share_image_and_contact_route(self) -> None:
+        for document in (CASE_STUDY, ARCHITECTURE, AI_SYSTEMS_SPRINT):
+            with self.subTest(page=document.name):
+                page = document.read_text(encoding="utf-8")
+                self.assertIn(f'<meta property="og:image" content="{BRAND_SHARE_IMAGE}">', page)
+                self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+                self.assertIn(f'<meta name="twitter:image" content="{BRAND_SHARE_IMAGE}">', page)
+                self.assertIn('href="https://resonance-null.github.io/#contact"', page)
 
     def test_site_progression_stays_evidence_first_without_a_price(self) -> None:
         landing = LANDING_EN.read_text(encoding="utf-8")
